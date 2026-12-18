@@ -9,8 +9,11 @@
   <div class="verset-wrap" id="wrap">
     <div class="verset-bloc">
       <div class="verset-texte" id="texte"></div>
-      <div class="verset-texte2" id="texte2"></div>
       <div class="verset-ref" id="ref"></div>
+      <div class="verset-sec" id="sec">
+        <div class="verset-texte2" id="texte2"></div>
+        <div class="verset-ref2" id="ref2"></div>
+      </div>
     </div>
   </div>
 
@@ -18,20 +21,23 @@
   <script>
     const wrap = document.getElementById("wrap");
     const elTexte = document.getElementById("texte");
-    const elTexte2 = document.getElementById("texte2");
     const elRef = document.getElementById("ref");
+    const elSec = document.getElementById("sec");
+    const elTexte2 = document.getElementById("texte2");
+    const elRef2 = document.getElementById("ref2");
 
     suivreEtat((e) => {
       const v = e.verset;
       elTexte.textContent = v.texte ? "« " + v.texte + " »" : "";
-      // Version secondaire (facultative), affichée en-dessous.
+      elRef.textContent = v.reference || "";
+      // Bloc version secondaire (facultatif), avec sa propre référence.
       if (v.texte2) {
         elTexte2.textContent = "« " + v.texte2 + " »";
-        elTexte2.style.display = "block";
+        elRef2.textContent = v.reference2 || "";
+        elSec.style.display = "block";
       } else {
-        elTexte2.style.display = "none";
+        elSec.style.display = "none";
       }
-      elRef.textContent = v.reference || "";
       basculer(wrap, v.visible);
     });
   </script>

@@ -314,11 +314,11 @@
           <div class="ligne">
             <div>
               <label>Version principale (en haut)</label>
-              <select id="vs-v1" onchange="chargerPassage()"></select>
+              <select id="vs-v1" onchange="changerVersion()"></select>
             </div>
             <div>
               <label>Version secondaire (en bas)</label>
-              <select id="vs-v2" onchange="chargerPassage()"><option value="">Aucune</option></select>
+              <select id="vs-v2" onchange="changerVersion()"><option value="">Aucune</option></select>
             </div>
           </div>
           <label>Chercher un passage <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
@@ -654,7 +654,7 @@ De ta gloire, ô Dieu"></textarea>
     let versetListe = [];
 
     function majVerset() {
-      maj("verset", { texte: document.getElementById("vs-texte").value, reference: document.getElementById("vs-ref").value, texte2: "", visible: true });
+      maj("verset", { texte: document.getElementById("vs-texte").value, reference: document.getElementById("vs-ref").value, texte2: "", reference2: "", visible: true });
     }
     function ajouterVerset() {
       const ref = document.getElementById("vs-ref").value.trim();
@@ -677,7 +677,7 @@ De ta gloire, ô Dieu"></textarea>
     function afficherVersetIndex(i) {
       if (i < 0 || i >= versetListe.length) return;
       const v = versetListe[i];
-      maj("verset", { reference: v.reference, texte: v.texte, texte2: v.texte2 || "", index: i, visible: true });
+      maj("verset", { reference: v.reference, texte: v.texte, reference2: v.reference2 || "", texte2: v.texte2 || "", index: i, visible: true });
       document.getElementById("vs-ref").value = v.reference;
       document.getElementById("vs-texte").value = v.texte;
     }
@@ -781,28 +781,39 @@ De ta gloire, ô Dieu"></textarea>
         return biblesCache[id];
       } catch (_) { return null; }
     }
-    // Texte d'une réf dans la version secondaire : on tente par NOM (même langue),
-    // sinon par POSITION du livre (autre langue, p.ex. LSG fr ↔ KJV en).
-    function texteSecondaire(bib, bookNorm, posPrimaire, chap, v) {
-      if (!bib) return "";
+    // Texte + référence d'une réf dans la version secondaire : on tente par NOM
+    // (même langue), sinon par POSITION du livre (autre langue, p.ex. LSG fr ↔ KJV en).
+    function lookupSecondaire(bib, bookNorm, posPrimaire, chap, v) {
+      if (!bib) return { texte: "", reference: "" };
       let cle = bib.index[bookNorm];
       if (!cle && posPrimaire >= 0 && posPrimaire < bib.ordre.length) cle = bib.ordre[posPrimaire];
-      if (!cle) return "";
+      if (!cle) return { texte: "", reference: "" };
       const ch = bib.livres[cle][chap];
-      return ch && ch[v] != null ? ch[v] : "";
+      const texte = ch && ch[v] != null ? ch[v] : "";
+      return { texte, reference: texte ? (cle + " " + chap + ":" + v) : "" };
     }
-    // Remplit les menus de versions disponibles.
-    async function chargerVersions() {
+    // Remplit les menus de versions ; applique le choix mémorisé, sinon LSG par défaut.
+    async function chargerVersions(v1Memo, v2Memo) {
       const et = document.getElementById("vs-bible-etat");
       let versions = [];
       try { versions = (await (await fetch("/api/bibles", { cache: "no-store" })).json()).versions || []; } catch (_) {}
       const s1 = document.getElementById("vs-v1"), s2 = document.getElementById("vs-v2");
       if (!versions.length) { et.textContent = "— aucune Bible (saisie manuelle)"; return; }
-      s1.innerHTML = versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
-      s2.innerHTML = '<option value="">Aucune</option>' +
-        versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
-      et.textContent = "— " + versions.length + " version(s) disponible(s)";
+      const ids = versions.map((v) => v.id);
+      const opts = versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
+      s1.innerHTML = opts;
+      s2.innerHTML = '<option value="">Aucune</option>' + opts;
+      // Principale : choix mémorisé, sinon LSG si présente, sinon la 1re.
+      const lsg = ids.find((id) => /lsg/i.test(id));
+      s1.value = (v1Memo && ids.includes(v1Memo)) ? v1Memo : (lsg || ids[0]);
+      s2.value = (v2Memo && ids.includes(v2Memo)) ? v2Memo : "";
+      et.textContent = "— " + versions.length + " version(s)";
       await obtenirBible(s1.value);   // précharge la principale
+    }
+    // Appelé quand on change une version dans les menus : on mémorise puis on recharge.
+    function changerVersion() {
+      maj("verset", { v1: document.getElementById("vs-v1").value, v2: document.getElementById("vs-v2").value });
+      chargerPassage();
     }
     // Charge un passage (verset, plage, ou chapitre entier) comme une suite de
     // diapos navigables — à la manière d'EasyWorship.
@@ -834,16 +845,19 @@ De ta gloire, ô Dieu"></textarea>
       const liste = [];
       for (let v = debut; v <= fin; v++) {
         if (ch[v] == null) continue;
+        const sec = bSec ? lookupSecondaire(bSec, norm, posP, chap, v) : { texte: "", reference: "" };
         liste.push({
           reference: cle + " " + chap + ":" + v,
           texte: ch[v],
-          texte2: bSec ? texteSecondaire(bSec, norm, posP, chap, v) : "",
+          reference2: sec.reference,
+          texte2: sec.texte,
         });
       }
       if (!liste.length) { dire("Aucun verset trouvé pour ce passage."); return; }
 
       versetListe = liste;
-      maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte, texte2: liste[0].texte2 || "", visible: true });
+      maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte,
+                      reference2: liste[0].reference2 || "", texte2: liste[0].texte2 || "", visible: true });
       document.getElementById("vs-ref").value = liste[0].reference;
       document.getElementById("vs-texte").value = liste[0].texte;
       const dernier = liste[liste.length - 1].reference.split(":").pop();
@@ -1091,8 +1105,10 @@ De ta gloire, ô Dieu"></textarea>
     }
 
     async function initialiser() {
+      let v1Memo = "", v2Memo = "";
       try {
         const e = await (await fetch("/api/state", { cache: "no-store" })).json();
+        v1Memo = e.verset.v1 || ""; v2Memo = e.verset.v2 || "";
         document.getElementById("cd-titre").value = e.countdown.titre;
         document.getElementById("cd-fin").value = e.countdown.message_fin;
         document.getElementById("lt-nom").value = e.lowerthird.nom;
@@ -1123,7 +1139,7 @@ De ta gloire, ô Dieu"></textarea>
         document.getElementById("qr-pos").value = e.qr.position || "bas-droite";
         document.getElementById("qr-taille").value = e.qr.taille || 240;
       } catch (_) {}
-      chargerVersions();
+      chargerVersions(v1Memo, v2Memo);
       rafraichir();
       ajusterApercu();
       setTimeout(ajusterApercu, 200);

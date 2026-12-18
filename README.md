@@ -69,7 +69,10 @@ Tout se pilote depuis **http://localhost:8910** :
   coller un passage libre via *Importer un passage* (une ligne = `Réf | Texte`).
   **Deux versions** : choisissez une *version principale* (affichée en haut) et,
   si vous voulez, une *version secondaire* (affichée en dessous). Le passage est
-  chargé dans les deux d'un coup, et la 2ᵉ version suit le défilement.
+  chargé dans les deux d'un coup, et la 2ᵉ version suit le défilement. Chaque
+  version montre **sa propre référence** (ex. « Jean 3:16 » / « John 3:16 »). La
+  **LSG** est pré-sélectionnée par défaut, et votre choix de versions est
+  **mémorisé** (retrouvé au redémarrage).
 - **🔳 QR code** — affiche un QR vers votre site, votre chaîne YouTube ou la page
   de dons, avec une légende. *(La génération de l'image nécessite une connexion
   internet.)*

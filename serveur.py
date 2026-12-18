@@ -107,11 +107,14 @@ ETAT_DEFAUT = {
     },
     "verset": {
         "visible": False,
-        "reference": "",
+        "reference": "",    # référence version principale (ex. « Jean 3:16 »)
         "texte": "",        # texte version principale (affiché en haut)
+        "reference2": "",   # référence version secondaire (ex. « John 3:16 »)
         "texte2": "",       # texte version secondaire (affiché en bas, si présent)
-        "liste": [],        # bibliothèque / passage : [{reference, texte, texte2}, ...]
+        "liste": [],        # bibliothèque / passage : [{reference, texte, reference2, texte2}, ...]
         "index": 0,         # position courante dans la liste (pour Précédent/Suivant)
+        "v1": "",           # version principale choisie (id fichier) — mémorisée
+        "v2": "",           # version secondaire choisie ("" = aucune) — mémorisée
     },
     "affiche": {
         "visible": False,
