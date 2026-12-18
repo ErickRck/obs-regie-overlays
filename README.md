@@ -1,0 +1,190 @@
+# 🎥 Overlays OBS — BRN (église & podcast)
+
+Boîte à outils simple pour vos directs : compte à rebours, bandeau nom,
+versets bibliques, cadre picture-in-picture et changement de scène automatique.
+Aux couleurs du site de l'église (bordeaux + Poppins).
+
+Fonctionne sur **macOS et Windows**. Il faut seulement Python (déjà présent sur
+macOS ; sur Windows, à installer une fois depuis python.org) et OBS.
+Un autre ordinateur qui veut juste **piloter** le panneau n'a besoin que d'un
+navigateur — rien à installer (voir « Piloter depuis un autre ordinateur »).
+
+---
+
+## 🚀 Démarrage en 3 étapes
+
+### 1. Lancer le serveur des overlays
+- **macOS** : double-cliquez sur **`start.command`**.
+  > La première fois, macOS peut bloquer : **clic droit → Ouvrir → Ouvrir**.
+- **Windows** : double-cliquez sur **`start.bat`**.
+  > Nécessite Python (python.org). Rien d'autre à installer.
+
+Une fenêtre s'ouvre et affiche les adresses à utiliser. **Laissez-la ouverte**
+pendant tout le direct.
+
+### 2. Ouvrir le panneau de contrôle
+Dans votre navigateur, allez sur **http://localhost:8910**
+C'est depuis cette page que vous pilotez tout en direct.
+
+### 3. Ajouter les overlays dans OBS
+Dans OBS, pour chaque overlay voulu :
+**Sources → ➕ → Source navigateur → Créer**, puis collez l'URL :
+
+| Overlay | URL | Taille conseillée |
+|---------|-----|-------------------|
+| Compte à rebours | `http://localhost:8910/countdown.html` | 1920 × 1080 |
+| Bandeau nom | `http://localhost:8910/lower-third.html` | 1920 × 1080 |
+| Verset biblique | `http://localhost:8910/verset.html` | 1920 × 1080 |
+| Paroles de chants | `http://localhost:8910/chant.html` | 1920 × 1080 |
+| Bande d'info déroulante | `http://localhost:8910/ticker.html` | 1920 × 1080 |
+| Affiche / Orateur du jour | `http://localhost:8910/affiche.html` | 1920 × 1080 |
+| Cadre PiP | `http://localhost:8910/pip.html` | taille de la vignette |
+
+> Le **bandeau nom** (Pasteur Bruno Kalenda) et la **bande d'info** (horaires
+> des cultes, adresse, contacts) sont **déjà pré-remplis** avec les infos de
+> l'église. Vous pouvez tout modifier depuis le panneau.
+
+> 💡 Laissez la case « fond transparent » cochée (par défaut). La vidéo
+> apparaît derrière l'overlay.
+
+---
+
+## 🎛️ Utilisation pendant le direct
+
+Tout se pilote depuis **http://localhost:8910** :
+
+- **⏱️ Compte à rebours** — réglez la durée (ex. 5 min), cliquez *Démarrer*.
+  À la fin, le message « Bienvenue ! » s'affiche. Boutons *Afficher / Masquer*.
+- **🏷️ Bandeau nom** — tapez le nom + sous-titre, *Mettre à jour*, puis
+  *Afficher* quand l'orateur parle, *Masquer* ensuite.
+- **📖 Verset** — tapez un verset et *Afficher ce verset*. Pour une longue
+  lecture, collez tout le passage dans *Importer un passage* (une ligne =
+  `Référence | Texte`), puis passez d'un verset à l'autre avec
+  **◀ Précédent / Suivant ▶** ou en cliquant dans la liste. *Ajouter à la liste*
+  garde vos versets favoris.
+- **🎵 Paroles de chants** — tapez le titre et les paroles (une **ligne vide**
+  sépare chaque diapo), *Charger ce chant*, puis avancez avec **Diapo préc. /
+  suiv.** (ou les flèches ← →). *Enregistrer* garde le chant dans la bibliothèque
+  pour le recharger plus tard.
+- **📰 Bande d'info** — bandeau déroulant en bas d'écran (déjà rempli avec les
+  horaires, l'adresse et les contacts). Séparez vos messages par «&nbsp;✦&nbsp;»
+  et réglez la vitesse en px/seconde.
+- **🖼️ Affiche / Orateur du jour** — *Importez* une ou plusieurs images
+  (affiches paysage, visuel de l'orateur). Elles s'ajoutent à la **bibliothèque**
+  (vignettes) ; cliquez sur l'une pour l'afficher, puis *Afficher*. Choisissez
+  *Affiche entière* (sans rognage) ou *Plein cadre*. Les images importées sont
+  conservées dans le dossier `uploads/`.
+- **🖼️ Cadre PiP** — réglez couleur, épaisseur, coins arrondis, étiquette.
+  Dans OBS, placez votre caméra/invité **derrière** cette source, à la bonne taille.
+
+Les changements sont **instantanés** dans OBS (mise à jour toutes les ½ seconde).
+
+### Confort de régie
+- **👁️ Aperçu** : en haut du panneau, une vignette montre le rendu **exactement
+  comme à l'antenne** (tous les overlays superposés), sans ouvrir OBS.
+- **🛑 Tout masquer** : le bouton rouge en haut (ou la touche **Échap**) cache
+  tous les overlays d'un coup.
+- **⌨️ Raccourcis** : **Échap** = tout masquer ; **← / →** = diapo de chant ou
+  verset précédent/suivant.
+- **📱 Téléphone/tablette** : le panneau s'adapte aux petits écrans (gros boutons
+  tactiles) pour piloter depuis la scène via le réseau.
+
+---
+
+## 🌐 Piloter depuis un autre ordinateur (réseau local)
+
+Vous pouvez laisser ce Mac faire tourner le serveur + OBS, et piloter le panneau
+depuis un autre ordinateur du **même réseau Wi-Fi/LAN**.
+
+1. Double-cliquez sur **`demarrer-reseau.command`** (macOS) ou
+   **`demarrer-reseau.bat`** (Windows), au lieu du lanceur normal.
+2. La fenêtre affiche l'adresse à utiliser et un **mot de passe** :
+   ```
+   Depuis un autre PC : http://10.56.206.138:8910   (même réseau)
+   🔑 MOT DE PASSE DU PANNEAU : 1234
+   ```
+3. Si macOS demande d'**autoriser les connexions entrantes** → cliquez *Autoriser*.
+4. Sur l'autre ordinateur, ouvrez cette adresse et saisissez le mot de passe.
+
+**Changer le mot de passe** (il est retenu dans `config.json`) :
+```
+python3 serveur.py --reseau --mdp VOTRECODE
+```
+
+> - Les **overlays** (ce qui s'affiche dans OBS) restent libres ; seul le
+>   **panneau de contrôle** demande le mot de passe.
+> - Fonctionne uniquement sur le réseau local, pas depuis Internet.
+> - L'adresse IP peut changer après un redémarrage de la box : relisez-la dans
+>   la fenêtre au démarrage.
+
+## 🔀 Changement de scène automatique (script OBS)
+
+Ce module s'installe directement dans OBS (pas besoin du serveur) :
+
+1. OBS → **Outils → Scripts → ➕**
+2. Choisissez `obs-scripts/auto_scene_switch.py`
+3. Dans le panneau à droite :
+   - **Scène de départ** = votre écran d'attente
+   - **Scène cible** = votre scène « live »
+   - Cochez *Basculer automatiquement* et réglez le délai (ex. 5 min)
+4. (Optionnel) **Paramètres → Raccourcis clavier** → cherchez
+   *« Basculer Attente / Live »* pour alterner d'une touche.
+
+> ⚠️ OBS doit avoir le support Python activé
+> (**Outils → Scripts → onglet Python Settings**). Si besoin, pointez vers
+> votre dossier Python.
+
+---
+
+## 📁 Contenu du projet
+
+```
+obs-plugins/
+├── start.command / .bat     ← démarrer (mode local) — macOS / Windows
+├── demarrer-reseau.command / .bat ← démarrer en mode réseau — macOS / Windows
+├── serveur.py               ← mini-serveur (overlays + panneau)
+├── etat.json                ← données sauvegardées (créé automatiquement)
+├── config.json              ← mot de passe réseau (créé automatiquement)
+├── backups/                 ← sauvegardes horodatées (créé automatiquement)
+├── public/
+│   ├── dashboard.html        ← panneau de contrôle (style dashboard admin du site)
+│   ├── countdown.html        ← overlay compte à rebours
+│   ├── lower-third.html      ← overlay bandeau nom
+│   ├── verset.html           ← overlay verset
+│   ├── chant.html            ← overlay paroles de chants
+│   ├── ticker.html           ← overlay bande d'info déroulante
+│   ├── affiche.html          ← overlay affiche / orateur du jour
+│   ├── pip.html              ← overlay cadre PiP
+│   ├── style.css             ← styles (charte BRN)
+│   └── common.js             ← logique partagée
+├── uploads/                  ← images importées (créé automatiquement)
+└── obs-scripts/
+    └── auto_scene_switch.py  ← script OBS changement de scène
+```
+
+## 💾 Vos données sont conservées
+Tout ce que vous saisissez (versets, liste/passage, bande d'info, affiches,
+réglages) est enregistré dans `etat.json` **à chaque modification** et rechargé
+au démarrage — **rien n'est perdu au redémarrage**. Les images importées restent
+dans `uploads/`.
+
+En plus, pour votre tranquillité :
+- **Écriture sécurisée** : le fichier n'est jamais écrit à moitié, même en cas
+  de coupure de courant.
+- **Sauvegardes automatiques** : des copies horodatées sont gardées dans
+  `backups/` (les 30 dernières). Si `etat.json` était endommagé, la dernière
+  sauvegarde valide est **restaurée automatiquement** au démarrage.
+- **Sauvegarde manuelle** : il suffit de copier le dossier `obs-plugins` entier.
+
+## 🎨 Personnaliser les couleurs
+Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`
+(bordeaux), `--accent-clair`, `--bleu` ou la police `--police`.
+
+## ❓ Problèmes fréquents
+- **L'overlay reste blanc / vide dans OBS** → vérifiez que la fenêtre
+  `start.command` est bien ouverte, puis clic droit sur la source →
+  *Actualiser*.
+- **Rien ne change quand je clique** → rechargez http://localhost:8910 et
+  vérifiez que le serveur tourne toujours.
+- **Les polices ne se chargent pas** → une connexion internet est nécessaire
+  pour Poppins (Google Fonts).
