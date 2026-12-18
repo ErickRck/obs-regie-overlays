@@ -60,12 +60,13 @@ Tout se pilote depuis **http://localhost:8910** :
   À la fin, le message « Bienvenue ! » s'affiche. Boutons *Afficher / Masquer*.
 - **🏷️ Bandeau nom** — tapez le nom + sous-titre, *Mettre à jour*, puis
   *Afficher* quand l'orateur parle, *Masquer* ensuite.
-- **📖 Verset** — tapez un verset et *Afficher ce verset*. Ou **cherchez par
-  référence** (ex. `Jean 3:16`, `Psaume 23:1-4`) : le texte se remplit tout seul
-  (voir « Charger une Bible complète »). Pour une longue lecture, collez tout le
-  passage dans *Importer un passage* (une ligne = `Référence | Texte`), puis
-  passez d'un verset à l'autre avec **◀ Précédent / Suivant ▶** ou en cliquant
-  dans la liste. *Ajouter à la liste* garde vos versets favoris.
+- **📖 Verset (mode EasyWorship)** — dans *Chercher un passage*, tapez une
+  référence : un **verset** (`Jean 3:16`), une **plage** (`Jean 3:16-20`) ou un
+  **chapitre entier** (`Psaume 23`, `Jean 3`). Chaque verset devient une diapo :
+  *Charger*, puis **défilez verset par verset** avec **◀ Précédent / Suivant ▶**
+  ou les **flèches ← →** (ou en cliquant dans la liste). Chaque diapo affiche sa
+  référence (ex. « Jean 3:16 »). On peut aussi saisir un texte à la main, ou
+  coller un passage libre via *Importer un passage* (une ligne = `Réf | Texte`).
 - **🔳 QR code** — affiche un QR vers votre site, votre chaîne YouTube ou la page
   de dons, avec une légende. *(La génération de l'image nécessite une connexion
   internet.)*

@@ -311,11 +311,12 @@
         <div class="carte" id="c-verset">
           <h2><span class="ic" data-ic="book-open"></span> Verset biblique <span class="etat-pastille off" id="p-vs">masqué</span></h2>
           <p class="desc">Affichez un verset, ou chargez tout un passage et avancez verset par verset.</p>
-          <label>Recherche par référence <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
+          <label>Chercher un passage <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
           <div class="ligne">
-            <input type="text" id="vs-recherche" placeholder="ex. Jean 3:16 ou Psaume 23:1-4" onkeydown="if(event.key==='Enter')chercherReference()">
-            <button class="btn-sec" style="flex:0 0 auto;width:auto;margin-top:0" onclick="chercherReference()"><span class="ic" data-ic="search"></span></button>
+            <input type="text" id="vs-recherche" placeholder="ex. Jean 3:16  ·  Psaume 23  ·  Jean 3:16-20" onkeydown="if(event.key==='Enter')chargerPassage()">
+            <button class="btn" style="flex:0 0 auto;width:auto;margin-top:0" onclick="chargerPassage()"><span class="ic" data-ic="search"></span> Charger</button>
           </div>
+          <div class="aide" style="margin-top:6px">Un verset, une plage (<code>3:16-20</code>) ou un chapitre entier (<code>Jean 3</code>) → puis défilez avec ◀ / ▶ ou les flèches.</div>
           <div id="vs-recherche-msg" class="aide" style="display:none;margin-top:6px"></div>
           <label>Texte du verset</label>
           <textarea id="vs-texte" placeholder="Car Dieu a tant aimé le monde…"></textarea>
@@ -755,28 +756,41 @@ De ta gloire, ô Dieu"></textarea>
         }
       } catch (_) { et.textContent = "— aucune Bible"; }
     }
-    function chercherReference() {
+    // Charge un passage (verset, plage, ou chapitre entier) comme une suite de
+    // diapos navigables — à la manière d'EasyWorship.
+    function chargerPassage() {
       const q = document.getElementById("vs-recherche").value.trim();
       const msg = document.getElementById("vs-recherche-msg");
       const dire = (t) => { msg.style.display = "block"; msg.textContent = t; };
-      if (!bible) { dire("Aucune Bible chargée. Déposez un fichier bible.json (voir README) ou saisissez le texte à la main."); return; }
+      if (!bible) { dire("Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main."); return; }
       const m = q.match(/^(.+?)\s+(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);
-      if (!m) { dire("Format non reconnu. Exemple : Jean 3:16 ou Psaume 23:1-4"); return; }
+      if (!m) { dire("Format non reconnu. Exemples : Jean 3:16 · Psaume 23 · Jean 3:16-20"); return; }
       const livreRaw = m[1], chap = m[2];
       const norm = BIBLE_ALIAS[normaliser(livreRaw)] || normaliser(livreRaw);
       const cle = bibleIndex[norm];
       if (!cle) { dire("Livre introuvable : « " + livreRaw + " »."); return; }
       const ch = bible.livres[cle][chap];
-      if (!ch) { dire(cle + " " + chap + " absent du fichier Bible chargé."); return; }
-      const debut = m[3] ? parseInt(m[3], 10) : 1;
-      const fin = m[4] ? parseInt(m[4], 10) : debut;
-      const parts = [];
-      for (let v = debut; v <= fin; v++) if (ch[v] != null) parts.push(ch[v]);
-      if (!parts.length) { dire("Verset introuvable dans le fichier Bible chargé."); return; }
-      const ref = cle + " " + chap + ":" + debut + (fin > debut ? "-" + fin : "");
-      document.getElementById("vs-texte").value = parts.join(" ");
-      document.getElementById("vs-ref").value = ref;
-      dire("Trouvé : " + ref + " — cliquez « Afficher ce verset ».");
+      if (!ch) { dire(cle + " " + chap + " absent de la Bible chargée."); return; }
+
+      // Détermine les versets à charger : plage demandée, sinon tout le chapitre.
+      const dispo = Object.keys(ch).map(Number).sort((a, b) => a - b);
+      let debut, fin;
+      if (m[3]) { debut = parseInt(m[3], 10); fin = m[4] ? parseInt(m[4], 10) : debut; }
+      else { debut = dispo[0]; fin = dispo[dispo.length - 1]; }   // chapitre entier
+
+      const liste = [];
+      for (let v = debut; v <= fin; v++) {
+        if (ch[v] != null) liste.push({ reference: cle + " " + chap + ":" + v, texte: ch[v] });
+      }
+      if (!liste.length) { dire("Aucun verset trouvé pour ce passage."); return; }
+
+      versetListe = liste;
+      maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte, visible: true });
+      document.getElementById("vs-ref").value = liste[0].reference;
+      document.getElementById("vs-texte").value = liste[0].texte;
+      const dernier = liste[liste.length - 1].reference.split(":").pop();
+      dire(liste.length + " verset(s) chargé(s) : " + cle + " " + chap + ":" + debut +
+           (liste.length > 1 ? "–" + dernier : "") + ". Défilez avec ◀ / ▶ ou les flèches.");
     }
 
     // --- QR code ---
