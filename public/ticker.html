@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Bande d'info déroulante</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ticker-wrap" id="wrap">
+    <div class="ticker-titre" id="titre">INFOS</div>
+    <div class="ticker-piste" id="piste">
+      <!-- Le texte est dupliqué pour un défilement continu (sans trou). -->
+      <span class="ticker-texte" id="texte1"></span>
+      <span class="ticker-texte" id="texte2"></span>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const titre = document.getElementById("titre");
+    const piste = document.getElementById("piste");
+    const t1 = document.getElementById("texte1");
+    const t2 = document.getElementById("texte2");
+
+    let dernierTexte = null;
+    let dernierVitesse = null;
+
+    function recalculer(vitesse) {
+      // Durée = largeur d'un bloc / vitesse (px/s) => vitesse constante à l'écran.
+      const largeur = t1.offsetWidth || 1;
+      const duree = largeur / (vitesse || 90);
+      piste.style.animation = "none";
+      // Forcer un reflow pour relancer l'animation proprement.
+      void piste.offsetWidth;
+      piste.style.animation = `defiler ${duree}s linear infinite`;
+    }
+
+    suivreEtat((e) => {
+      const tk = e.ticker;
+      basculer(wrap, tk.visible);
+      titre.textContent = tk.titre || "";
+      titre.style.display = tk.titre ? "flex" : "none";
+      if (tk.texte !== dernierTexte || tk.vitesse !== dernierVitesse) {
+        t1.textContent = tk.texte || "";
+        t2.textContent = tk.texte || "";
+        dernierTexte = tk.texte;
+        dernierVitesse = tk.vitesse;
+        // Laisse le navigateur mesurer la largeur avant de calculer la durée.
+        requestAnimationFrame(() => recalculer(tk.vitesse));
+      }
+    });
+  </script>
+</body>
+</html>

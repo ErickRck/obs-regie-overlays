@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Compte à rebours</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="countdown-wrap" id="wrap">
+    <div class="countdown-titre" id="titre"></div>
+    <div class="countdown-temps" id="temps">00:00</div>
+    <div class="countdown-fin" id="fin" style="display:none"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let etat = null;
+
+    const wrap = document.getElementById("wrap");
+    const elTitre = document.getElementById("titre");
+    const elTemps = document.getElementById("temps");
+    const elFin = document.getElementById("fin");
+
+    suivreEtat((e) => { etat = e.countdown; });
+
+    // Boucle d'affichage (fluide) : recalcule le temps restant chaque frame.
+    function rendu() {
+      if (etat) {
+        basculer(wrap, etat.visible);
+        elTitre.textContent = etat.titre || "";
+        if (etat.cible_ms) {
+          const restant = Math.max(0, etat.cible_ms - Date.now());
+          if (restant <= 0) {
+            // Temps écoulé : on affiche le message de fin.
+            elTemps.style.display = "none";
+            elTitre.style.display = "none";
+            elFin.style.display = "block";
+            elFin.textContent = etat.message_fin || "";
+          } else {
+            elTemps.style.display = "block";
+            elTitre.style.display = "block";
+            elFin.style.display = "none";
+            const totalSec = Math.ceil(restant / 1000);
+            const m = Math.floor(totalSec / 60);
+            const s = totalSec % 60;
+            elTemps.textContent =
+              String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+          }
+        } else {
+          elTemps.textContent = "00:00";
+          elFin.style.display = "none";
+          elTemps.style.display = "block";
+          elTitre.style.display = "block";
+        }
+      }
+      requestAnimationFrame(rendu);
+    }
+    requestAnimationFrame(rendu);
+  </script>
+</body>
+</html>

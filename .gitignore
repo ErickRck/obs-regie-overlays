@@ -1,0 +1,15 @@
+# Données d'exécution (générées par le serveur — à ne pas versionner)
+etat.json
+config.json
+uploads/
+backups/
+
+# Fichiers temporaires d'écriture atomique
+*.tmp
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

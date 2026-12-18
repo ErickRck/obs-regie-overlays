@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Cadre PiP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    Overlay « picture-in-picture » : c'est un CADRE décoratif transparent.
+    Dans OBS, placez votre caméra/invité DERRIÈRE cet overlay, puis
+    redimensionnez cette source navigateur à la taille de la vignette.
+    Le cadre (bordure, coins arrondis, ombre, étiquette) se règle depuis
+    le panneau de contrôle.
+  -->
+  <div class="pip-wrap">
+    <div class="pip-cadre" id="cadre"></div>
+    <div class="pip-label" id="label" style="display:none"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const cadre = document.getElementById("cadre");
+    const label = document.getElementById("label");
+
+    suivreEtat((e) => {
+      const p = e.pip;
+      cadre.style.borderColor = p.couleur_bord || "#ffffff";
+      cadre.style.borderWidth = (p.epaisseur || 0) + "px";
+      cadre.style.borderRadius = (p.rayon || 0) + "px";
+      cadre.style.boxShadow = p.ombre
+        ? "0 20px 60px rgba(0,0,0,0.55)"
+        : "none";
+      // Le rayon doit aussi s'appliquer à l'étiquette pour rester cohérent.
+      label.style.background = p.couleur_bord || "var(--accent)";
+      if (p.label) {
+        label.textContent = p.label;
+        label.style.display = "block";
+      } else {
+        label.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>

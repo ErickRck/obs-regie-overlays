@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Paroles de chants</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="chant-wrap" id="wrap">
+    <div class="chant-fond"></div>
+    <div class="chant-slide" id="slide"></div>
+    <div class="chant-titre" id="titre"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const slide = document.getElementById("slide");
+    const titre = document.getElementById("titre");
+
+    suivreEtat((e) => {
+      const c = e.chant;
+      // Les retours à la ligne du texte sont conservés.
+      slide.textContent = c.slide || "";
+      titre.textContent = c.titre || "";
+      titre.style.display = c.titre ? "block" : "none";
+      basculer(wrap, c.visible && c.slide);
+    });
+  </script>
+</body>
+</html>

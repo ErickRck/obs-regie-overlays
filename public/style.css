@@ -1,0 +1,231 @@
+/* Styles communs aux overlays OBS.
+   Fond transparent : OBS affiche la vidéo derrière l'overlay.
+   Charte reprise du site BRN : bordeaux profond en accent, Poppins pour les titres. */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap");
+
+:root {
+  --police: "Poppins", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --accent: #8c1c33;        /* bordeaux-700, couleur de marque BRN */
+  --accent-clair: #d23c5d;  /* bordeaux-500, pour les détails lumineux */
+  --bleu: #0186c7;          /* bleu ciel primaire du site */
+  --fond-sombre: rgba(16, 12, 18, 0.88);
+  --texte-clair: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;         /* indispensable pour OBS */
+  font-family: var(--police);
+  overflow: hidden;
+  color: var(--texte-clair);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------- Compte à rebours ------- */
+.countdown-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.countdown-wrap.visible { opacity: 1; }
+.countdown-titre {
+  font-size: 52px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+.countdown-temps {
+  font-size: 180px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-clair);
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+}
+.countdown-fin {
+  font-size: 90px;
+  font-weight: 800;
+  color: var(--accent-clair);
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* ------- Bandeau nom (lower third) ------- */
+.lt-wrap {
+  position: absolute;
+  left: 80px;
+  bottom: 90px;
+  transform: translateY(40px);
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.lt-wrap.visible { opacity: 1; transform: translateY(0); }
+.lt-bloc {
+  background: var(--fond-sombre);
+  border-left: 8px solid var(--accent);
+  border-radius: 6px;
+  padding: 18px 40px 18px 28px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+.lt-nom { font-size: 46px; font-weight: 700; }
+.lt-sous { font-size: 26px; font-weight: 400; color: var(--accent-clair); margin-top: 4px; }
+
+/* ------- Verset biblique ------- */
+.verset-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translate(-50%, 40px);
+  width: min(1200px, 80%);
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.verset-wrap.visible { opacity: 1; transform: translate(-50%, 0); }
+.verset-bloc {
+  background: var(--fond-sombre);
+  border-radius: 10px;
+  padding: 28px 40px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+.verset-texte { font-size: 38px; font-weight: 500; line-height: 1.35; }
+.verset-ref { font-size: 26px; font-weight: 700; color: var(--accent-clair); margin-top: 14px; }
+
+/* ------- Bande d'info déroulante (ticker) ------- */
+.ticker-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  display: flex;
+  align-items: stretch;
+  background: var(--fond-sombre);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  overflow: hidden;
+}
+.ticker-wrap.visible { opacity: 1; }
+.ticker-titre {
+  display: flex;
+  align-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: 2px;
+  padding: 0 28px;
+  flex: 0 0 auto;
+  z-index: 2;
+  box-shadow: 8px 0 20px rgba(0, 0, 0, 0.35);
+}
+.ticker-piste {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+.ticker-texte {
+  display: inline-block;
+  padding: 0 40px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 64px;
+  color: var(--texte-clair);
+}
+@keyframes defiler {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }   /* -50% car le texte est dupliqué 2× */
+}
+
+/* ------- Paroles de chants ------- */
+.chant-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.chant-wrap.visible { opacity: 1; }
+/* Voile sombre en bas pour la lisibilité des paroles sur la vidéo. */
+.chant-fond {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgba(8, 10, 18, 0.72) 100%);
+  pointer-events: none;
+}
+.chant-slide {
+  position: relative;
+  max-width: 85%;
+  text-align: center;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-line;      /* conserve les retours à la ligne des paroles */
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+  margin-bottom: 40px;
+}
+.chant-titre {
+  position: absolute;
+  bottom: 48px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--accent-clair);
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.8);
+}
+
+/* ------- Affiche / orateur du jour (image importée) ------- */
+.affiche-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.affiche-wrap.visible { opacity: 1; }
+.affiche-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;      /* par défaut : affiche entière visible */
+}
+
+/* ------- Picture in picture (cadre décoratif) ------- */
+.pip-wrap { position: absolute; inset: 0; }
+.pip-cadre {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  pointer-events: none;
+}
+.pip-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--accent);
+  color: #1a1206;
+  font-weight: 700;
+  font-size: 22px;
+  padding: 6px 16px;
+  border-top-right-radius: 8px;
+}

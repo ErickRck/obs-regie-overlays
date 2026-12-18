@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Bandeau nom</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="lt-wrap" id="wrap">
+    <div class="lt-bloc">
+      <div class="lt-nom" id="nom"></div>
+      <div class="lt-sous" id="sous"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const elNom = document.getElementById("nom");
+    const elSous = document.getElementById("sous");
+
+    suivreEtat((e) => {
+      const lt = e.lowerthird;
+      elNom.textContent = lt.nom || "";
+      elSous.textContent = lt.sous_titre || "";
+      elSous.style.display = lt.sous_titre ? "block" : "none";
+      basculer(wrap, lt.visible);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Affiche / Orateur du jour</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="affiche-wrap" id="wrap">
+    <img id="img" alt="">
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const img = document.getElementById("img");
+    let urlActuelle = null;
+
+    suivreEtat((e) => {
+      const a = e.affiche;
+      if (a.url !== urlActuelle) {
+        img.src = a.url || "";
+        urlActuelle = a.url;
+      }
+      // "contain" = affiche entière visible ; "cover" = remplit tout le cadre.
+      img.style.objectFit = a.ajustement === "cover" ? "cover" : "contain";
+      basculer(wrap, a.visible && a.url);
+    });
+  </script>
+</body>
+</html>

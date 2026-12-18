@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Verset biblique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="verset-wrap" id="wrap">
+    <div class="verset-bloc">
+      <div class="verset-texte" id="texte"></div>
+      <div class="verset-ref" id="ref"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const elTexte = document.getElementById("texte");
+    const elRef = document.getElementById("ref");
+
+    suivreEtat((e) => {
+      const v = e.verset;
+      elTexte.textContent = v.texte ? "« " + v.texte + " »" : "";
+      elRef.textContent = v.reference || "";
+      basculer(wrap, v.visible);
+    });
+  </script>
+</body>
+</html>
