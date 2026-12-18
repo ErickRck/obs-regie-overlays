@@ -27,6 +27,7 @@
       --radius: 12px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }   /* défilement animé vers la carte cliquée */
     body {
       margin: 0; display: flex; min-height: 100vh;
       font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
@@ -88,10 +89,18 @@
       background: linear-gradient(135deg, #1b2a4a, #0a0d16 70%), radial-gradient(circle at 30% 30%, #2a3b63, transparent);
     }
     .contenu { padding: 28px; }
-    .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; }
+    /* align-items: start => chaque carte garde sa hauteur naturelle (pas d'étirement
+       sur la plus grande de la rangée, comme la carte Verset). */
+    .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; align-items: start; }
 
     /* --- Cartes --- */
-    .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--radius); padding: 22px; scroll-margin-top: 90px; }
+    .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--radius); padding: 22px; scroll-margin-top: 90px; transition: box-shadow .3s, border-color .3s; }
+    /* Carte visée par un lien de la barre latérale : surbrillance qui l'entoure. */
+    .carte:target { border-color: var(--primary); box-shadow: 0 0 0 3px hsl(199 89% 52% / .45); animation: surbrillance 1.2s ease; }
+    @keyframes surbrillance {
+      0% { box-shadow: 0 0 0 6px hsl(199 89% 52% / .7); }
+      100% { box-shadow: 0 0 0 3px hsl(199 89% 52% / .45); }
+    }
     .carte h2 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
     .carte .desc { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
     .etat-pastille { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-left: auto; }
