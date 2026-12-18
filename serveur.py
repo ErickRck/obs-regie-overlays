@@ -36,7 +36,16 @@ DOSSIER_PUBLIC = os.path.join(DOSSIER, "public")
 DOSSIER_UPLOADS = os.path.join(DOSSIER, "uploads")
 DOSSIER_BACKUPS = os.path.join(DOSSIER, "backups")
 FICHIER_CONFIG = os.path.join(DOSSIER, "config.json")
-FICHIER_BIBLE = os.path.join(DOSSIER, "bible.json")
+# Fichier Bible servi à /api/bible : on prend le premier présent (complet d'abord).
+FICHIERS_BIBLE = ("bible-lsg.json", "bible.json")
+
+
+def trouver_bible():
+    for nom in FICHIERS_BIBLE:
+        chemin = os.path.join(DOSSIER, nom)
+        if os.path.isfile(chemin):
+            return chemin
+    return None
 
 # Réglages réseau / sécurité (définis au démarrage dans main()).
 MOT_DE_PASSE = ""      # code d'accès au panneau (actif seulement en mode réseau)
@@ -339,8 +348,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path.startswith("/api/bible"):
             # Sert le fichier Bible s'il existe, sinon signale son absence.
-            if os.path.isfile(FICHIER_BIBLE):
-                with open(FICHIER_BIBLE, "rb") as f:
+            fichier = trouver_bible()
+            if fichier:
+                with open(fichier, "rb") as f:
                     corps = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")

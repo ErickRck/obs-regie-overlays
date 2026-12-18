@@ -718,14 +718,38 @@ De ta gloire, ô Dieu"></textarea>
       col: "colossiens", tt: "tite", phm: "philemon", he: "hebreux", heb: "hebreux",
       jc: "jacques", jq: "jacques", ap: "apocalypse", apoc: "apocalypse",
     };
+    // Convertit différents formats de Bible vers { version, livres:{Livre:{chap:{verset:texte}}} }.
+    function normaliserBible(d) {
+      if (!d) return null;
+      if (d.livres) return d;                 // déjà au bon format
+      if (d.Testaments) {                      // format "Testaments → Books → Chapters → Verses"
+        const livres = {};
+        for (const t of d.Testaments) {
+          for (const b of (t.Books || [])) {
+            const nom = b.Text || b.Name || "?";
+            const chaps = {};
+            (b.Chapters || []).forEach((c, ci) => {
+              const vv = {};
+              (c.Verses || []).forEach((v, vi) => { vv[vi + 1] = (v.Text != null ? v.Text : v); });
+              chaps[ci + 1] = vv;
+            });
+            livres[nom] = chaps;
+          }
+        }
+        return { version: d.Version || d.Abbreviation || "Bible", livres };
+      }
+      return null;
+    }
     async function chargerBible() {
       const et = document.getElementById("vs-bible-etat");
       try {
-        const d = await (await fetch("/api/bible", { cache: "no-store" })).json();
-        if (d && d.livres) {
+        const brut = await (await fetch("/api/bible", { cache: "no-store" })).json();
+        const d = normaliserBible(brut);
+        if (d && d.livres && Object.keys(d.livres).length) {
           bible = d; bibleIndex = {};
           for (const k of Object.keys(d.livres)) bibleIndex[normaliser(k)] = k;
-          et.textContent = "— " + (d.version || "Bible chargée");
+          const nb = Object.keys(d.livres).length;
+          et.textContent = "— " + (d.version || "Bible") + " (" + nb + " livres)";
         } else {
           et.textContent = "— aucune Bible (saisie manuelle)";
         }

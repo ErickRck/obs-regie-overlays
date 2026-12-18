@@ -213,10 +213,16 @@ remplacez-le par une Bible complète au **même format** :
 - Structure : `livres` → **nom du livre** → **numéro de chapitre** → **numéro de
   verset** → texte.
 - La **Louis Segond 1910** est dans le domaine public ; on en trouve des versions
-  JSON librement en ligne (il suffit parfois de renommer les clés pour coller au
-  format ci-dessus — je peux vous aider à convertir un fichier existant).
+  JSON librement en ligne.
+- **Deux formats sont reconnus automatiquement** : celui ci-dessus
+  (`livres → chapitre → verset`), **et** le format `Testaments → Books → Chapters
+  → Verses` (clé `Text`) — c'est celui du fichier **`bible-lsg.json`** déjà
+  présent (LSG complète, 66 livres).
+- Le serveur utilise en priorité `bible-lsg.json` (Bible complète) s'il est là,
+  sinon l'extrait `bible.json`. Le gros fichier `bible-lsg.json` n'est pas
+  versionné dans git (c'est une donnée locale) ; `bible.json` reste comme secours.
 - Les abréviations (`Jn`, `Ps`, `Mt`…) et les accents sont gérés automatiquement.
-- Sans Bible complète, la **saisie manuelle** du texte reste toujours possible.
+- Sans Bible, la **saisie manuelle** du texte reste toujours possible.
 
 ## 🎨 Personnaliser les couleurs
 Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`
