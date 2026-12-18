@@ -249,6 +249,12 @@ dans l'ordre canonique). Vous pouvez donc afficher par ex. **LSG (français) en
 haut et KJV (anglais) en bas** — testé. *(Prérequis : des Bibles complètes à 66
 livres dans l'ordre standard.)*
 
+## 🌍 Langue & personnalisation
+- **Français / anglais** : sélecteur **FR/EN** en haut à droite du panneau (ou dans
+  la carte **Réglages**). Le choix est mémorisé.
+- **Organisation** : dans la carte **Réglages**, saisissez le nom de votre
+  organisation — il s'affiche en sous-titre de la barre latérale (vide par défaut).
+
 ## 🎨 Personnaliser les couleurs
 Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`
 (bordeaux), `--accent-clair`, `--bleu` ou la police `--police`.

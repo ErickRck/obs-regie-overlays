@@ -84,6 +84,7 @@
       border: 1px solid hsl(350 60% 55%);
     }
     .btn-panic:hover { filter: brightness(1.1); }
+    #lang { width: auto; padding: 7px 10px; font-size: 13px; font-weight: 600; }
 
     /* Aperçu (overlays superposés, mis à l'échelle) */
     .apercu { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden;
@@ -264,9 +265,10 @@
       <a href="#c-logo"><span class="ico" data-ic="stamp"></span> Logo / Filigrane</a>
       <a href="#c-qr"><span class="ico" data-ic="qr-code"></span> QR code</a>
       <a href="#c-pip"><span class="ico" data-ic="picture-in-picture"></span> Cadre PiP</a>
+      <a href="#c-reglages"><span class="ico" data-ic="sliders-horizontal"></span> Réglages</a>
     </nav>
     <div class="sidebar-pied">
-      <div class="statut"><span class="point" id="point"></span> <span id="statut-txt">Connexion…</span></div>
+      <div class="statut"><span class="point" id="point"></span> <span id="statut-txt" class="no-i18n">Connexion…</span></div>
       <div style="margin-top:10px;line-height:1.7">
         <b>Raccourcis</b><br>
         <kbd>Échap</kbd> tout masquer<br>
@@ -284,7 +286,11 @@
       <button class="btn-panic" onclick="toutMasquer()" title="Tout masquer (touche Échap)">
         <span class="ic" data-ic="eye-off"></span> Tout masquer
       </button>
-      <div class="badge"><span class="point" id="point2"></span> <span id="badge-txt">serveur</span></div>
+      <div class="badge"><span class="point" id="point2"></span> <span id="badge-txt" class="no-i18n">serveur</span></div>
+      <select id="lang" class="no-i18n" onchange="changerLangue(this.value)" title="Langue / Language">
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+      </select>
     </header>
 
     <div class="contenu">
@@ -315,7 +321,7 @@
         <!-- COMPTE À REBOURS -->
         <div class="carte" id="c-countdown">
           <h2><span class="ic" data-ic="timer"></span> Compte à rebours <span class="etat-pastille off" id="p-cd">masqué</span></h2>
-          <p class="desc">Écran d'attente avant le culte.</p>
+          <p class="desc">Écran d'attente avant le direct.</p>
           <label>Titre affiché</label>
           <input type="text" id="cd-titre">
           <label>Message à la fin</label>
@@ -334,7 +340,7 @@
         <!-- BANDEAU NOM -->
         <div class="carte" id="c-lower">
           <h2><span class="ic" data-ic="tag"></span> Bandeau nom <span class="etat-pastille off" id="p-lt">masqué</span></h2>
-          <p class="desc">Nom de l'orateur / de l'invité (déjà pré-rempli).</p>
+          <p class="desc">Nom de l'orateur ou de l'invité.</p>
           <label>Nom</label>
           <input type="text" id="lt-nom">
           <label>Sous-titre</label>
@@ -360,7 +366,7 @@
               <select id="vs-v2" onchange="changerVersion()"><option value="">Aucune</option></select>
             </div>
           </div>
-          <label>Chercher un passage <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
+          <label>Chercher un passage <span id="vs-bible-etat" class="no-i18n" style="color:var(--muted);font-weight:400"></span></label>
           <div class="ligne">
             <input type="text" id="vs-recherche" placeholder="ex. Jean 3:16  ·  Psaume 23  ·  Jean 3:16-20" onkeydown="if(event.key==='Enter')chargerPassage()">
             <button class="btn" style="flex:0 0 auto;width:auto;margin-top:0" onclick="chargerPassage()"><span class="ic" data-ic="search"></span> Charger</button>
@@ -389,7 +395,7 @@ Jean 1:2 | Elle était au commencement avec Dieu."></textarea>
           <div id="vs-nav" style="display:none">
             <div class="nav-passage">
               <button class="btn-sec" onclick="naviguerVerset(-1)"><span class="ic" data-ic="chevron-left"></span> Précédent</button>
-              <span class="nav-pos" id="vs-pos">0 / 0</span>
+              <span class="nav-pos no-i18n" id="vs-pos">0 / 0</span>
               <button class="btn-sec" onclick="naviguerVerset(1)">Suivant <span class="ic" data-ic="chevron-right"></span></button>
             </div>
             <div class="liste-box" id="vs-liste"></div>
@@ -417,7 +423,7 @@ De ta gloire, ô Dieu"></textarea>
           <div id="ch-nav" style="display:none">
             <div class="nav-passage">
               <button class="btn-sec" onclick="naviguerChant(-1)"><span class="ic" data-ic="chevron-left"></span> Diapo préc.</button>
-              <span class="nav-pos" id="ch-pos">0 / 0</span>
+              <span class="nav-pos no-i18n" id="ch-pos">0 / 0</span>
               <button class="btn-sec" onclick="naviguerChant(1)">Diapo suiv. <span class="ic" data-ic="chevron-right"></span></button>
             </div>
             <div class="liste-box" id="ch-slides"></div>
@@ -435,7 +441,7 @@ De ta gloire, ô Dieu"></textarea>
         <!-- BANDE D'INFO (TICKER) -->
         <div class="carte" id="c-ticker">
           <h2><span class="ic" data-ic="megaphone"></span> Bande d'info <span class="etat-pastille off" id="p-tk">masqué</span></h2>
-          <p class="desc">Bandeau déroulant en bas d'écran (déjà pré-rempli).</p>
+          <p class="desc">Bandeau déroulant en bas de l'écran.</p>
           <label>Texte défilant (séparez les messages par «   ✦   »)</label>
           <textarea id="tk-texte"></textarea>
           <div class="ligne">
@@ -535,7 +541,7 @@ De ta gloire, ô Dieu"></textarea>
               <input type="number" id="lo-taille" value="12" min="4" max="40" onchange="majLogo()">
             </div>
           </div>
-          <label>Opacité : <span id="lo-op-val">90</span>%</label>
+          <label>Opacité : <span id="lo-op-val" class="no-i18n">90</span>%</label>
           <input type="range" id="lo-opacite" min="20" max="100" value="90" style="width:100%" oninput="document.getElementById('lo-op-val').textContent=this.value" onchange="majLogo()">
           <div class="ligne">
             <button class="btn-on" onclick="maj('logo', {visible:true})">Afficher</button>
@@ -571,6 +577,19 @@ De ta gloire, ô Dieu"></textarea>
             <button class="btn-on" onclick="maj('qr', {visible:true})">Afficher</button>
             <button class="btn-off" onclick="maj('qr', {visible:false})">Masquer</button>
           </div>
+        </div>
+
+        <!-- RÉGLAGES -->
+        <div class="carte" id="c-reglages">
+          <h2><span class="ic" data-ic="sliders-horizontal"></span> Réglages</h2>
+          <p class="desc">Personnalisez le panneau (optionnel).</p>
+          <label>Nom de l'organisation (sous-titre)</label>
+          <input type="text" id="rg-org" placeholder="Votre organisation" onchange="majOrg()">
+          <label>Langue / Language</label>
+          <select id="rg-lang" onchange="changerLangue(this.value)">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
         </div>
 
         <!-- PIP -->
@@ -635,6 +654,179 @@ De ta gloire, ô Dieu"></textarea>
         el.dataset.ok = "1";
       });
     }
+
+    // ===================== Internationalisation (FR / EN) =====================
+    // Dictionnaire français → anglais. Les textes non listés restent en français.
+    const MAP_EN = {
+      // Barre latérale / en-tête
+      "Régie overlays": "Overlay desk", "Overlays": "Overlays",
+      "Compte à rebours": "Countdown", "Bandeau nom": "Name banner", "Verset": "Verse",
+      "Paroles de chants": "Song lyrics", "Bande d'info": "News ticker",
+      "Affiche / Orateur": "Poster / Speaker", "Horloge / Minuteur": "Clock / Timer",
+      "Logo / Filigrane": "Logo / Watermark", "QR code": "QR code", "Cadre PiP": "PiP frame",
+      "Raccourcis": "Shortcuts", "tout masquer": "hide all",
+      "diapo/verset préc./suiv.": "prev/next slide/verse",
+      "Régie des overlays": "Overlay control desk",
+      "Pilotage en direct des éléments affichés dans OBS": "Live control of the elements shown in OBS",
+      "Tout masquer": "Hide all", "Tout masquer (touche Échap)": "Hide all (Esc key)",
+      // Aperçu
+      "Aperçu (rendu à l'antenne)": "Preview (on-air render)",
+      "Superposition en direct de tous les overlays, exactement comme dans OBS. Un fond de démonstration est affiché derrière.":
+        "Live overlay of all elements, exactly like in OBS. A demo background is shown behind.",
+      // Boutons / états communs
+      "masqué": "hidden", "affiché": "shown", "Afficher": "Show", "Masquer": "Hide",
+      "Démarrer": "Start", "Mettre à jour": "Update", "Enregistrer": "Save", "Charger": "Load",
+      "Précédent": "Previous", "Suivant": "Next", "Pause": "Pause", "Zéro": "Reset",
+      "Importer": "Import", "Position": "Position", "Mode": "Mode", "Étiquette": "Label",
+      "Aucune": "None",
+      // Compte à rebours
+      "Écran d'attente avant le direct.": "Standby screen before going live.",
+      "Titre affiché": "Displayed title", "Message à la fin": "End message",
+      "Durée (minutes)": "Duration (minutes)", "+ secondes": "+ seconds",
+      // Bandeau nom
+      "Nom de l'orateur ou de l'invité.": "Name of the speaker or guest.",
+      "Nom": "Name", "Sous-titre": "Subtitle", "Mettre à jour le texte": "Update text",
+      // Verset
+      "Verset biblique": "Bible verse",
+      "Affichez un verset, ou chargez tout un passage et avancez verset par verset.":
+        "Show a verse, or load a whole passage and move verse by verse.",
+      "Version principale (en haut)": "Main version (top)",
+      "Version secondaire (en bas)": "Secondary version (bottom)",
+      "Chercher un passage": "Search a passage",
+      "ex. Jean 3:16  ·  Psaume 23  ·  Jean 3:16-20": "e.g. John 3:16  ·  Psalm 23  ·  John 3:16-20",
+      "Un verset, une plage (": "A verse, a range (",
+      ") ou un chapitre entier (": ") or a whole chapter (",
+      ") → puis défilez avec ◀ / ▶ ou les flèches.": ") → then scroll with ◀ / ▶ or the arrows.",
+      "Texte du verset": "Verse text", "Car Dieu a tant aimé le monde…": "For God so loved the world…",
+      "Référence": "Reference", "Jean 3:16": "John 3:16",
+      "Afficher ce verset": "Show this verse", "Ajouter à la liste": "Add to list",
+      "Importer un passage (une ligne = ": "Import a passage (one line = ",
+      "Référence | Texte": "Reference | Text",
+      "Importer dans la liste": "Import into list", "Vider la liste": "Clear list",
+      // Chants
+      "Affichez les paroles diapo par diapo. Séparez les diapos (strophes/refrains) par une":
+        "Show lyrics slide by slide. Separate slides (verses/choruses) with an",
+      "ligne vide": "empty line", "Titre du chant": "Song title",
+      "Que ton règne vienne": "Thy kingdom come",
+      "Paroles (une ligne vide = nouvelle diapo)": "Lyrics (empty line = new slide)",
+      "Charger ce chant": "Load this song", "Diapo préc.": "Prev slide", "Diapo suiv.": "Next slide",
+      "Chants enregistrés (cliquez pour charger)": "Saved songs (click to load)",
+      // Bande d'info
+      "Bandeau déroulant en bas de l'écran.": "Scrolling banner at the bottom of the screen.",
+      "Texte défilant (séparez les messages par «   ✦   »)": "Scrolling text (separate messages with «   ✦   »)",
+      "Vitesse (px/s)": "Speed (px/s)",
+      // Affiche
+      "Affiche / Orateur du jour": "Poster / Speaker of the day",
+      "Importez une ou plusieurs images (affiches paysage, visuel de l'orateur) puis affichez-les d'un clic.":
+        "Import one or more images (landscape posters, speaker visual) then show them in one click.",
+      "Importer des images (plusieurs possibles)": "Import images (multiple allowed)",
+      "Ajustement à l'écran": "Screen fit",
+      "Affiche entière (bandes possibles)": "Whole image (bars possible)",
+      "Plein cadre (rognage possible)": "Full frame (cropping possible)",
+      "Bibliothèque (cliquez pour afficher)": "Library (click to show)",
+      "Diaporama automatique": "Automatic slideshow",
+      "Intervalle du diaporama (secondes)": "Slideshow interval (seconds)",
+      // Horloge
+      "Affiche l'heure, ou un minuteur de segment (podcast).": "Shows the time, or a segment timer (podcast).",
+      "Horloge (heure actuelle)": "Clock (current time)",
+      "Minuteur (chronomètre de segment)": "Timer (segment stopwatch)",
+      "Haut droite": "Top right", "Haut gauche": "Top left", "Bas droite": "Bottom right", "Bas gauche": "Bottom left",
+      "Secondes (mode horloge)": "Seconds (clock mode)",
+      // Logo
+      "Logo permanent dans un coin. Importez-le d'abord via « Affiche / Orateur », puis choisissez-le ici.":
+        "Permanent logo in a corner. Import it first via « Poster / Speaker », then choose it here.",
+      "Choisir le logo (dans la bibliothèque d'images)": "Choose the logo (from the image library)",
+      "Taille (% hauteur)": "Size (% height)", "Opacité :": "Opacity:",
+      // QR
+      "Affiche un QR vers votre site, votre chaîne YouTube ou la page de dons. (Nécessite internet pour générer l'image.)":
+        "Shows a QR to your website, YouTube channel or giving page. (Needs internet to generate the image.)",
+      "Contenu (adresse web ou texte)": "Content (web address or text)",
+      "Légende": "Caption", "Taille (px)": "Size (px)",
+      // PiP
+      "Cadre picture-in-picture": "Picture-in-picture frame",
+      "Cadre décoratif autour de la caméra / de l'invité.": "Decorative frame around the camera / guest.",
+      "Couleur du bord": "Border color", "Épaisseur (px)": "Thickness (px)",
+      "Coins arrondis (px)": "Rounded corners (px)", "EN DIRECT": "LIVE", "Ombre portée": "Drop shadow",
+      "Appliquer le style": "Apply style",
+      "Placez votre caméra": "Place your camera", "derrière": "behind",
+      "cette source navigateur dans OBS, à la taille voulue.": "this browser source in OBS, at the desired size.",
+      // Connexion / statut
+      "Se connecter": "Sign in", "Entrez le mot de passe du panneau": "Enter the control panel password",
+      "Mot de passe": "Password", "Mot de passe incorrect.": "Wrong password.",
+      "Serveur connecté": "Server connected", "Serveur hors ligne": "Server offline",
+      "connecté": "connected", "hors ligne": "offline",
+      "version(s)": "version(s)", "diapo(s)": "slide(s)", "verset(s)": "verse(s)",
+      // Messages dynamiques (recherche)
+      "Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main.":
+        "No Bible loaded. Add a Bible file (see README) or type the text manually.",
+      "Format non reconnu. Exemples : Jean 3:16 · Psaume 23 · Jean 3:16-20":
+        "Unrecognized format. Examples: John 3:16 · Psalm 23 · John 3:16-20",
+      "Aucun verset trouvé pour ce passage.": "No verse found for this passage.",
+      "Livre introuvable :": "Book not found:",
+      "absent de la version principale.": "not in the main version.",
+      "Défilez avec ◀ / ▶ ou les flèches.": "Scroll with ◀ / ▶ or the arrows.",
+      "(2 versions)": "(2 versions)",
+      "Import en cours…": "Importing…",
+      "Aucune image importée pour l'instant.": "No image imported yet.",
+      "Importez d'abord une image dans « Affiche / Orateur ».": "First import an image in « Poster / Speaker ».",
+      "aucune Bible (saisie manuelle)": "no Bible (manual entry)",
+      "Réglages": "Settings", "Personnalisez le panneau (optionnel).": "Customize the panel (optional).",
+      "Nom de l'organisation (sous-titre)": "Organization name (subtitle)",
+      "Votre organisation": "Your organization",
+    };
+    let LANG = "fr";
+    // Traduit une chaîne (pour les textes générés en JS).
+    function tr(s) { return (LANG === "en" && MAP_EN[s] !== undefined) ? MAP_EN[s] : s; }
+
+    // Traduction des textes statiques : on mémorise l'original (FR) une fois, puis on
+    // bascule FR/EN sans toucher aux icônes ni au contenu géré par JS (classe no-i18n).
+    let _i18nNoeuds = null, _i18nAttrs = null;
+    function _collecterI18n() {
+      _i18nNoeuds = []; _i18nAttrs = [];
+      const skip = ".no-i18n, .galerie, .liste-box, .apercu, #vs-recherche-msg, #lang, #vs-v1, #vs-v2";
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(n) {
+          const p = n.parentElement;
+          if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE") return NodeFilter.FILTER_REJECT;
+          if (p.closest(skip)) return NodeFilter.FILTER_REJECT;
+          return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      });
+      let n; while ((n = walker.nextNode())) _i18nNoeuds.push({ node: n, orig: n.nodeValue });
+      document.querySelectorAll("[placeholder]").forEach((el) => {
+        if (!el.closest("#lang")) _i18nAttrs.push({ el, attr: "placeholder", orig: el.getAttribute("placeholder") });
+      });
+      document.querySelectorAll("[title]").forEach((el) => {
+        _i18nAttrs.push({ el, attr: "title", orig: el.getAttribute("title") });
+      });
+    }
+    function appliquerLangue() {
+      if (!_i18nNoeuds) _collecterI18n();
+      for (const it of _i18nNoeuds) {
+        const key = it.orig.trim();
+        const en = MAP_EN[key];
+        it.node.nodeValue = (LANG === "en" && en !== undefined) ? it.orig.replace(key, en) : it.orig;
+      }
+      for (const it of _i18nAttrs) {
+        const en = MAP_EN[(it.orig || "").trim()];
+        it.el.setAttribute(it.attr, (LANG === "en" && en !== undefined) ? en : it.orig);
+      }
+      document.documentElement.lang = LANG;
+      for (const id of ["lang", "rg-lang"]) { const s = document.getElementById(id); if (s) s.value = LANG; }
+    }
+    function majOrg() {
+      const v = document.getElementById("rg-org").value;
+      document.getElementById("marque-org").textContent = v;
+      maj("reglages", { organisation: v });
+    }
+    function changerLangue(l) {
+      LANG = (l === "en") ? "en" : "fr";
+      maj("reglages", { langue: LANG });
+      appliquerLangue();
+      rafraichir();   // rafraîchit les textes dynamiques (listes, statut, pastilles)
+      majEtatVersions();
+    }
+    // =========================================================================
 
     // --- Menu mobile : dérouler/replier la liste des overlays ---
     function basculerMenu() { document.querySelector("aside").classList.toggle("ouvert"); }
@@ -851,17 +1043,26 @@ De ta gloire, ô Dieu"></textarea>
       let versions = [];
       try { versions = (await (await fetch("/api/bibles", { cache: "no-store" })).json()).versions || []; } catch (_) {}
       const s1 = document.getElementById("vs-v1"), s2 = document.getElementById("vs-v2");
-      if (!versions.length) { et.textContent = "— aucune Bible (saisie manuelle)"; return; }
+      _versionsCount = versions.length;
+      if (!versions.length) { majEtatVersions(); return; }
       const ids = versions.map((v) => v.id);
       const opts = versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
       s1.innerHTML = opts;
-      s2.innerHTML = '<option value="">Aucune</option>' + opts;
+      s2.innerHTML = '<option value="">' + tr("Aucune") + "</option>" + opts;
       // Principale : choix mémorisé, sinon LSG si présente, sinon la 1re.
       const lsg = ids.find((id) => /lsg/i.test(id));
       s1.value = (v1Memo && ids.includes(v1Memo)) ? v1Memo : (lsg || ids[0]);
       s2.value = (v2Memo && ids.includes(v2Memo)) ? v2Memo : "";
-      et.textContent = "— " + versions.length + " version(s)";
+      majEtatVersions();
       await obtenirBible(s1.value);   // précharge la principale
+    }
+    let _versionsCount = -1;
+    function majEtatVersions() {
+      const et = document.getElementById("vs-bible-etat");
+      if (!et || _versionsCount < 0) return;
+      et.textContent = _versionsCount === 0
+        ? "— " + tr("aucune Bible (saisie manuelle)")
+        : "— " + _versionsCount + " " + tr("version(s)");
     }
     // Appelé quand on change une version dans les menus : on mémorise puis on recharge.
     function changerVersion() {
@@ -876,17 +1077,17 @@ De ta gloire, ô Dieu"></textarea>
       const dire = (t) => { msg.style.display = "block"; msg.textContent = t; };
       if (!q) return;
       const bPrinc = await obtenirBible(document.getElementById("vs-v1").value);
-      if (!bPrinc) { dire("Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main."); return; }
+      if (!bPrinc) { dire(tr("Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main.")); return; }
       const bSec = await obtenirBible(document.getElementById("vs-v2").value);   // null si « Aucune »
 
       const m = q.match(/^(.+?)\s+(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);
-      if (!m) { dire("Format non reconnu. Exemples : Jean 3:16 · Psaume 23 · Jean 3:16-20"); return; }
+      if (!m) { dire(tr("Format non reconnu. Exemples : Jean 3:16 · Psaume 23 · Jean 3:16-20")); return; }
       const livreRaw = m[1], chap = m[2];
       const norm = BIBLE_ALIAS[normaliser(livreRaw)] || normaliser(livreRaw);
       const cle = bPrinc.index[norm];
-      if (!cle) { dire("Livre introuvable : « " + livreRaw + " »."); return; }
+      if (!cle) { dire(tr("Livre introuvable :") + " « " + livreRaw + " »."); return; }
       const ch = bPrinc.livres[cle][chap];
-      if (!ch) { dire(cle + " " + chap + " absent de la version principale."); return; }
+      if (!ch) { dire(cle + " " + chap + " " + tr("absent de la version principale.")); return; }
       const posP = bPrinc.ordre.indexOf(cle);   // position du livre (pour l'alignement cross-langue)
 
       // Versets à charger : plage demandée, sinon tout le chapitre.
@@ -906,7 +1107,7 @@ De ta gloire, ô Dieu"></textarea>
           texte2: sec.texte,
         });
       }
-      if (!liste.length) { dire("Aucun verset trouvé pour ce passage."); return; }
+      if (!liste.length) { dire(tr("Aucun verset trouvé pour ce passage.")); return; }
 
       versetListe = liste;
       maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte,
@@ -914,9 +1115,9 @@ De ta gloire, ô Dieu"></textarea>
       document.getElementById("vs-ref").value = liste[0].reference;
       document.getElementById("vs-texte").value = liste[0].texte;
       const dernier = liste[liste.length - 1].reference.split(":").pop();
-      const infoSec = bSec ? " (2 versions)" : "";
-      dire(liste.length + " verset(s)" + infoSec + " : " + cle + " " + chap + ":" + debut +
-           (liste.length > 1 ? "–" + dernier : "") + ". Défilez avec ◀ / ▶ ou les flèches.");
+      const infoSec = bSec ? " " + tr("(2 versions)") : "";
+      dire(liste.length + " " + tr("verset(s)") + infoSec + " : " + cle + " " + chap + ":" + debut +
+           (liste.length > 1 ? "–" + dernier : "") + ". " + tr("Défilez avec ◀ / ▶ ou les flèches."));
     }
 
     // --- QR code ---
@@ -984,7 +1185,7 @@ De ta gloire, ô Dieu"></textarea>
         bib.innerHTML = chantBiblio.map((ch, i) =>
           `<div class="liste-item" onclick="chargerChantBiblio(${i})">
              <span class="ref"><span class="ic" data-ic="music" data-taille="14"></span></span>
-             <span class="txt">${echapper(ch.titre)} — ${ch.slides.length} diapo(s)</span></div>`).join("");
+             <span class="txt">${echapper(ch.titre)} — ${ch.slides.length} ${tr("diapo(s)")}</span></div>`).join("");
         poserIcones(bib);
       } else { lbl.style.display = "none"; bib.style.display = "none"; }
     }
@@ -1043,7 +1244,7 @@ De ta gloire, ô Dieu"></textarea>
       const input = document.getElementById("af-fichiers");
       const btn = document.getElementById("af-btn");
       if (!input.files.length) return;
-      btn.disabled = true; btn.innerHTML = "Import en cours…";
+      btn.disabled = true; btn.innerHTML = tr("Import en cours…");
       for (const f of input.files) {
         try {
           const data = await lireFichierBase64(f);
@@ -1052,7 +1253,7 @@ De ta gloire, ô Dieu"></textarea>
       }
       input.value = "";
       btn.disabled = false;
-      btn.innerHTML = '<span class="ic" data-ic="download"></span> Importer';
+      btn.innerHTML = '<span class="ic" data-ic="download"></span> ' + tr("Importer");
       poserIcones(btn);
       rafraichir();
     }
@@ -1066,7 +1267,7 @@ De ta gloire, ô Dieu"></textarea>
       const g = document.getElementById("af-galerie");
       const biblio = e.affiche.bibliotheque || [];
       const active = e.affiche.url;
-      if (!biblio.length) { g.innerHTML = '<div class="galerie-vide">Aucune image importée pour l\'instant.</div>'; return; }
+      if (!biblio.length) { g.innerHTML = '<div class="galerie-vide">' + tr("Aucune image importée pour l'instant.") + "</div>"; return; }
       g.innerHTML = biblio.map((m) =>
         `<div class="vignette ${m.url === active ? "actif" : ""}" onclick="afficherImage('${m.url}')" title="${echapper(m.nom)}">
            <img src="${m.url}" alt="">
@@ -1117,7 +1318,7 @@ De ta gloire, ô Dieu"></textarea>
       const g = document.getElementById("lo-galerie");
       const biblio = e.affiche.bibliotheque || [];
       const actif = e.logo.url;
-      if (!biblio.length) { g.innerHTML = '<div class="galerie-vide">Importez d\'abord une image dans « Affiche / Orateur ».</div>'; return; }
+      if (!biblio.length) { g.innerHTML = '<div class="galerie-vide">' + tr("Importez d'abord une image dans « Affiche / Orateur ».") + "</div>"; return; }
       g.innerHTML = biblio.map((m) =>
         `<div class="vignette ${m.url === actif ? "actif" : ""}" onclick="choisirLogo('${m.url}')" title="${echapper(m.nom)}">
            <img src="${m.url}" alt="">
@@ -1127,13 +1328,13 @@ De ta gloire, ô Dieu"></textarea>
     function setPastille(id, on) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = on ? "affiché" : "masqué";
+      el.textContent = on ? tr("affiché") : tr("masqué");
       el.className = "etat-pastille " + (on ? "on" : "off");
     }
     function setConnexion(ok) {
       for (const id of ["point", "point2"]) document.getElementById(id).classList.toggle("ok", ok);
-      document.getElementById("statut-txt").textContent = ok ? "Serveur connecté" : "Serveur hors ligne";
-      document.getElementById("badge-txt").textContent = ok ? "connecté" : "hors ligne";
+      document.getElementById("statut-txt").textContent = ok ? tr("Serveur connecté") : tr("Serveur hors ligne");
+      document.getElementById("badge-txt").textContent = ok ? tr("connecté") : tr("hors ligne");
     }
 
     async function rafraichir() {
@@ -1162,6 +1363,10 @@ De ta gloire, ô Dieu"></textarea>
       try {
         const e = await (await fetch("/api/state", { cache: "no-store" })).json();
         v1Memo = e.verset.v1 || ""; v2Memo = e.verset.v2 || "";
+        LANG = (e.reglages && e.reglages.langue === "en") ? "en" : "fr";
+        const org = (e.reglages && e.reglages.organisation) || "";
+        document.getElementById("marque-org").textContent = org;
+        document.getElementById("rg-org").value = org;
         document.getElementById("cd-titre").value = e.countdown.titre;
         document.getElementById("cd-fin").value = e.countdown.message_fin;
         document.getElementById("lt-nom").value = e.lowerthird.nom;
@@ -1192,6 +1397,7 @@ De ta gloire, ô Dieu"></textarea>
         document.getElementById("qr-pos").value = e.qr.position || "bas-droite";
         document.getElementById("qr-taille").value = e.qr.taille || 240;
       } catch (_) {}
+      appliquerLangue();
       chargerVersions(v1Memo, v2Memo);
       rafraichir();
       ajusterApercu();
@@ -1199,7 +1405,8 @@ De ta gloire, ô Dieu"></textarea>
       setTimeout(() => { ajusterApercu(); ajusterSticky(); }, 200);
     }
     async function demarrer() {
-      poserIcones();   // affiche toutes les icônes statiques
+      poserIcones();        // affiche toutes les icônes statiques
+      appliquerLangue();    // capture les textes (FR) avant toute écriture JS
       try {
         const cfg = await (await fetch("/api/config", { cache: "no-store" })).json();
         if (cfg.auth_requise && !authToken) { montrerLogin(); rafraichir(); return; }
