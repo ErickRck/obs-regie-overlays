@@ -102,6 +102,17 @@ html, body {
   backdrop-filter: blur(4px);
 }
 .verset-texte { font-size: 38px; font-weight: 500; line-height: 1.35; }
+/* Version secondaire : sous la principale, séparée par un filet, plus discrète. */
+.verset-texte2 {
+  font-size: 30px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.35;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.86);
+}
 .verset-ref { font-size: 26px; font-weight: 700; color: var(--accent-clair); margin-top: 14px; }
 
 /* ------- Bande d'info déroulante (ticker) ------- */

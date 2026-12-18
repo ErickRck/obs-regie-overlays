@@ -311,6 +311,16 @@
         <div class="carte" id="c-verset">
           <h2><span class="ic" data-ic="book-open"></span> Verset biblique <span class="etat-pastille off" id="p-vs">masqué</span></h2>
           <p class="desc">Affichez un verset, ou chargez tout un passage et avancez verset par verset.</p>
+          <div class="ligne">
+            <div>
+              <label>Version principale (en haut)</label>
+              <select id="vs-v1" onchange="chargerPassage()"></select>
+            </div>
+            <div>
+              <label>Version secondaire (en bas)</label>
+              <select id="vs-v2" onchange="chargerPassage()"><option value="">Aucune</option></select>
+            </div>
+          </div>
           <label>Chercher un passage <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
           <div class="ligne">
             <input type="text" id="vs-recherche" placeholder="ex. Jean 3:16  ·  Psaume 23  ·  Jean 3:16-20" onkeydown="if(event.key==='Enter')chargerPassage()">
@@ -644,7 +654,7 @@ De ta gloire, ô Dieu"></textarea>
     let versetListe = [];
 
     function majVerset() {
-      maj("verset", { texte: document.getElementById("vs-texte").value, reference: document.getElementById("vs-ref").value, visible: true });
+      maj("verset", { texte: document.getElementById("vs-texte").value, reference: document.getElementById("vs-ref").value, texte2: "", visible: true });
     }
     function ajouterVerset() {
       const ref = document.getElementById("vs-ref").value.trim();
@@ -667,7 +677,7 @@ De ta gloire, ô Dieu"></textarea>
     function afficherVersetIndex(i) {
       if (i < 0 || i >= versetListe.length) return;
       const v = versetListe[i];
-      maj("verset", { reference: v.reference, texte: v.texte, index: i, visible: true });
+      maj("verset", { reference: v.reference, texte: v.texte, texte2: v.texte2 || "", index: i, visible: true });
       document.getElementById("vs-ref").value = v.reference;
       document.getElementById("vs-texte").value = v.texte;
     }
@@ -699,8 +709,8 @@ De ta gloire, ô Dieu"></textarea>
     }
     function echapper(s) { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
 
-    // --- Bible : recherche d'un verset par référence (ex. "Jean 3:16") ---
-    let bible = null, bibleIndex = null;
+    // --- Bible : recherche par référence, multi-versions (principale + secondaire) ---
+    const biblesCache = {};   // id -> { version, livres, index }
     function normaliser(s) {
       return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.\s]/g, "");
     }
@@ -741,55 +751,85 @@ De ta gloire, ô Dieu"></textarea>
       }
       return null;
     }
-    async function chargerBible() {
-      const et = document.getElementById("vs-bible-etat");
+    // Charge (et met en cache) une version de Bible par son id, avec son index de livres.
+    async function obtenirBible(id) {
+      if (!id) return null;
+      if (biblesCache[id]) return biblesCache[id];
       try {
-        const brut = await (await fetch("/api/bible", { cache: "no-store" })).json();
+        const brut = await (await fetch("/api/bible?v=" + encodeURIComponent(id), { cache: "no-store" })).json();
         const d = normaliserBible(brut);
-        if (d && d.livres && Object.keys(d.livres).length) {
-          bible = d; bibleIndex = {};
-          for (const k of Object.keys(d.livres)) bibleIndex[normaliser(k)] = k;
-          const nb = Object.keys(d.livres).length;
-          et.textContent = "— " + (d.version || "Bible") + " (" + nb + " livres)";
-        } else {
-          et.textContent = "— aucune Bible (saisie manuelle)";
-        }
-      } catch (_) { et.textContent = "— aucune Bible"; }
+        if (!d || !d.livres) return null;
+        const index = {};
+        for (const k of Object.keys(d.livres)) index[normaliser(k)] = k;
+        biblesCache[id] = { version: d.version, livres: d.livres, index };
+        return biblesCache[id];
+      } catch (_) { return null; }
+    }
+    // Récupère le texte d'une réf (livre normalisé, chap, verset) dans une version donnée.
+    function texteDe(bib, bookNorm, chap, v) {
+      if (!bib) return "";
+      const cle = bib.index[bookNorm];
+      if (!cle) return "";
+      const ch = bib.livres[cle][chap];
+      return ch && ch[v] != null ? ch[v] : "";
+    }
+    // Remplit les menus de versions disponibles.
+    async function chargerVersions() {
+      const et = document.getElementById("vs-bible-etat");
+      let versions = [];
+      try { versions = (await (await fetch("/api/bibles", { cache: "no-store" })).json()).versions || []; } catch (_) {}
+      const s1 = document.getElementById("vs-v1"), s2 = document.getElementById("vs-v2");
+      if (!versions.length) { et.textContent = "— aucune Bible (saisie manuelle)"; return; }
+      s1.innerHTML = versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
+      s2.innerHTML = '<option value="">Aucune</option>' +
+        versions.map((v) => `<option value="${v.id}">${echapper(v.version)}</option>`).join("");
+      et.textContent = "— " + versions.length + " version(s) disponible(s)";
+      await obtenirBible(s1.value);   // précharge la principale
     }
     // Charge un passage (verset, plage, ou chapitre entier) comme une suite de
     // diapos navigables — à la manière d'EasyWorship.
-    function chargerPassage() {
+    async function chargerPassage() {
       const q = document.getElementById("vs-recherche").value.trim();
       const msg = document.getElementById("vs-recherche-msg");
       const dire = (t) => { msg.style.display = "block"; msg.textContent = t; };
-      if (!bible) { dire("Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main."); return; }
+      if (!q) return;
+      const bPrinc = await obtenirBible(document.getElementById("vs-v1").value);
+      if (!bPrinc) { dire("Aucune Bible chargée. Déposez une Bible (voir README) ou saisissez le texte à la main."); return; }
+      const bSec = await obtenirBible(document.getElementById("vs-v2").value);   // null si « Aucune »
+
       const m = q.match(/^(.+?)\s+(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);
       if (!m) { dire("Format non reconnu. Exemples : Jean 3:16 · Psaume 23 · Jean 3:16-20"); return; }
       const livreRaw = m[1], chap = m[2];
       const norm = BIBLE_ALIAS[normaliser(livreRaw)] || normaliser(livreRaw);
-      const cle = bibleIndex[norm];
+      const cle = bPrinc.index[norm];
       if (!cle) { dire("Livre introuvable : « " + livreRaw + " »."); return; }
-      const ch = bible.livres[cle][chap];
-      if (!ch) { dire(cle + " " + chap + " absent de la Bible chargée."); return; }
+      const ch = bPrinc.livres[cle][chap];
+      if (!ch) { dire(cle + " " + chap + " absent de la version principale."); return; }
 
-      // Détermine les versets à charger : plage demandée, sinon tout le chapitre.
+      // Versets à charger : plage demandée, sinon tout le chapitre.
       const dispo = Object.keys(ch).map(Number).sort((a, b) => a - b);
       let debut, fin;
       if (m[3]) { debut = parseInt(m[3], 10); fin = m[4] ? parseInt(m[4], 10) : debut; }
-      else { debut = dispo[0]; fin = dispo[dispo.length - 1]; }   // chapitre entier
+      else { debut = dispo[0]; fin = dispo[dispo.length - 1]; }
 
       const liste = [];
       for (let v = debut; v <= fin; v++) {
-        if (ch[v] != null) liste.push({ reference: cle + " " + chap + ":" + v, texte: ch[v] });
+        if (ch[v] == null) continue;
+        liste.push({
+          reference: cle + " " + chap + ":" + v,
+          texte: ch[v],
+          texte2: bSec ? texteDe(bSec, norm, chap, v) : "",
+        });
       }
       if (!liste.length) { dire("Aucun verset trouvé pour ce passage."); return; }
 
       versetListe = liste;
-      maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte, visible: true });
+      maj("verset", { liste, index: 0, reference: liste[0].reference, texte: liste[0].texte, texte2: liste[0].texte2 || "", visible: true });
       document.getElementById("vs-ref").value = liste[0].reference;
       document.getElementById("vs-texte").value = liste[0].texte;
       const dernier = liste[liste.length - 1].reference.split(":").pop();
-      dire(liste.length + " verset(s) chargé(s) : " + cle + " " + chap + ":" + debut +
+      const infoSec = bSec ? " (2 versions)" : "";
+      dire(liste.length + " verset(s)" + infoSec + " : " + cle + " " + chap + ":" + debut +
            (liste.length > 1 ? "–" + dernier : "") + ". Défilez avec ◀ / ▶ ou les flèches.");
     }
 
@@ -1064,7 +1104,7 @@ De ta gloire, ô Dieu"></textarea>
         document.getElementById("qr-pos").value = e.qr.position || "bas-droite";
         document.getElementById("qr-taille").value = e.qr.taille || 240;
       } catch (_) {}
-      chargerBible();
+      chargerVersions();
       rafraichir();
       ajusterApercu();
       setTimeout(ajusterApercu, 200);

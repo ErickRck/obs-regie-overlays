@@ -28,6 +28,7 @@ import threading
 import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
 
 PORT = 8910
 TAILLE_MAX_UPLOAD = 25 * 1024 * 1024  # 25 Mo par image
@@ -36,16 +37,47 @@ DOSSIER_PUBLIC = os.path.join(DOSSIER, "public")
 DOSSIER_UPLOADS = os.path.join(DOSSIER, "uploads")
 DOSSIER_BACKUPS = os.path.join(DOSSIER, "backups")
 FICHIER_CONFIG = os.path.join(DOSSIER, "config.json")
-# Fichier Bible servi à /api/bible : on prend le premier présent (complet d'abord).
-FICHIERS_BIBLE = ("bible-lsg.json", "bible.json")
+# Bibles : tout fichier « bible*.json » du dossier est une version disponible.
+# (bible-lsg.json = LSG complète déposée ; bible.json = extrait de démo.)
+_cache_versions = {}   # nom_fichier -> {"id", "version", "mtime"}
 
 
-def trouver_bible():
-    for nom in FICHIERS_BIBLE:
+def lister_bibles():
+    """Liste les versions de Bible disponibles (fichiers bible*.json), triées."""
+    versions = []
+    for nom in sorted(os.listdir(DOSSIER)):
+        if not re.match(r"^bible.*\.json$", nom):
+            continue
         chemin = os.path.join(DOSSIER, nom)
-        if os.path.isfile(chemin):
-            return chemin
-    return None
+        try:
+            mtime = os.path.getmtime(chemin)
+        except OSError:
+            continue
+        cache = _cache_versions.get(nom)
+        if not cache or cache["mtime"] != mtime:
+            label = nom
+            try:
+                with open(chemin, encoding="utf-8") as f:
+                    d = json.load(f)
+                label = d.get("version") or d.get("Version") or d.get("Abbreviation") or nom
+            except (json.JSONDecodeError, OSError):
+                pass
+            cache = {"id": nom, "version": label, "mtime": mtime}
+            _cache_versions[nom] = cache
+        versions.append({"id": cache["id"], "version": cache["version"]})
+    return versions
+
+
+def chemin_bible(version_id):
+    """Chemin d'un fichier Bible, en validant l'id contre la liste connue (anti-traversée)."""
+    ids = {v["id"] for v in lister_bibles()}
+    if version_id and version_id in ids:
+        return os.path.join(DOSSIER, version_id)
+    # Par défaut : la plus complète si présente, sinon la première.
+    for prefere in ("bible-lsg.json", "bible.json"):
+        if prefere in ids:
+            return os.path.join(DOSSIER, prefere)
+    return os.path.join(DOSSIER, next(iter(ids))) if ids else None
 
 # Réglages réseau / sécurité (définis au démarrage dans main()).
 MOT_DE_PASSE = ""      # code d'accès au panneau (actif seulement en mode réseau)
@@ -68,8 +100,9 @@ ETAT_DEFAUT = {
     "verset": {
         "visible": False,
         "reference": "",
-        "texte": "",
-        "liste": [],        # bibliothèque / passage : [{reference, texte}, ...]
+        "texte": "",        # texte version principale (affiché en haut)
+        "texte2": "",       # texte version secondaire (affiché en bas, si présent)
+        "liste": [],        # bibliothèque / passage : [{reference, texte, texte2}, ...]
         "index": 0,         # position courante dans la liste (pour Précédent/Suivant)
     },
     "affiche": {
@@ -346,10 +379,16 @@ class Handler(BaseHTTPRequestHandler):
             # Indique au panneau s'il doit demander un mot de passe.
             self._envoyer_json({"auth_requise": AUTH_REQUISE})
             return
+        if self.path.startswith("/api/bibles"):
+            # Liste des versions disponibles.
+            self._envoyer_json({"versions": lister_bibles()})
+            return
         if self.path.startswith("/api/bible"):
-            # Sert le fichier Bible s'il existe, sinon signale son absence.
-            fichier = trouver_bible()
-            if fichier:
+            # Sert une version précise (?v=nom) ou la version par défaut.
+            params = parse_qs(urlparse(self.path).query)
+            version_id = params.get("v", [None])[0]
+            fichier = chemin_bible(version_id)
+            if fichier and os.path.isfile(fichier):
                 with open(fichier, "rb") as f:
                     corps = f.read()
                 self.send_response(200)

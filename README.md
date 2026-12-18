@@ -67,6 +67,9 @@ Tout se pilote depuis **http://localhost:8910** :
   ou les **flèches ← →** (ou en cliquant dans la liste). Chaque diapo affiche sa
   référence (ex. « Jean 3:16 »). On peut aussi saisir un texte à la main, ou
   coller un passage libre via *Importer un passage* (une ligne = `Réf | Texte`).
+  **Deux versions** : choisissez une *version principale* (affichée en haut) et,
+  si vous voulez, une *version secondaire* (affichée en dessous). Le passage est
+  chargé dans les deux d'un coup, et la 2ᵉ version suit le défilement.
 - **🔳 QR code** — affiche un QR vers votre site, votre chaîne YouTube ou la page
   de dons, avec une légende. *(La génération de l'image nécessite une connexion
   internet.)*
@@ -224,6 +227,15 @@ remplacez-le par une Bible complète au **même format** :
   versionné dans git (c'est une donnée locale) ; `bible.json` reste comme secours.
 - Les abréviations (`Jn`, `Ps`, `Mt`…) et les accents sont gérés automatiquement.
 - Sans Bible, la **saisie manuelle** du texte reste toujours possible.
+
+### Plusieurs versions (affichage à deux traductions)
+Déposez autant de fichiers nommés **`bible-….json`** que vous voulez (ex.
+`bible-lsg.json`, `bible-s21.json`, `bible-darby.json`). Chacun apparaît dans les
+menus *version principale* et *version secondaire* de la carte Verset. Le nom
+affiché vient du champ `version` / `Abbreviation` du fichier.
+> La version secondaire fonctionne mieux avec une traduction de **même langue**
+> (mêmes noms de livres, ex. deux Bibles françaises). Pour une autre langue, on
+> peut prévoir une correspondance par position — dites-le moi si besoin.
 
 ## 🎨 Personnaliser les couleurs
 Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`
