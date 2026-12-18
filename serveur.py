@@ -42,6 +42,13 @@ FICHIER_CONFIG = os.path.join(DOSSIER, "config.json")
 _cache_versions = {}   # nom_fichier -> {"id", "version", "mtime"}
 
 
+def _label_fichier(nom):
+    """Nom de version déduit du fichier : bible-kjv.json -> « KJV »."""
+    base = re.sub(r"\.json$", "", nom)
+    base = re.sub(r"^bible-?", "", base)
+    return base.upper() if base else "Bible"
+
+
 def lister_bibles():
     """Liste les versions de Bible disponibles (fichiers bible*.json), triées."""
     versions = []
@@ -55,11 +62,12 @@ def lister_bibles():
             continue
         cache = _cache_versions.get(nom)
         if not cache or cache["mtime"] != mtime:
-            label = nom
+            label = _label_fichier(nom)
             try:
                 with open(chemin, encoding="utf-8") as f:
                     d = json.load(f)
-                label = d.get("version") or d.get("Version") or d.get("Abbreviation") or nom
+                if isinstance(d, dict):
+                    label = d.get("version") or d.get("Version") or d.get("Abbreviation") or label
             except (json.JSONDecodeError, OSError):
                 pass
             cache = {"id": nom, "version": label, "mtime": mtime}

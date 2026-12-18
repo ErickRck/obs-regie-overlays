@@ -7,9 +7,10 @@ backups/
 # Fichiers temporaires d'écriture atomique
 *.tmp
 
-# Bible complète (gros fichier de données local, déposé par l'utilisateur).
+# Bibles complètes (gros fichiers de données locaux, déposés par l'utilisateur) :
+# bible-lsg.json, bible-kjv.json, bible-s21.json, etc.
 # L'extrait de démonstration bible.json reste, lui, versionné comme secours.
-bible-lsg.json
+bible-*.json
 
 # macOS
 .DS_Store

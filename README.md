@@ -230,12 +230,20 @@ remplacez-le par une Bible complète au **même format** :
 
 ### Plusieurs versions (affichage à deux traductions)
 Déposez autant de fichiers nommés **`bible-….json`** que vous voulez (ex.
-`bible-lsg.json`, `bible-s21.json`, `bible-darby.json`). Chacun apparaît dans les
+`bible-lsg.json`, `bible-kjv.json`, `bible-s21.json`). Chacun apparaît dans les
 menus *version principale* et *version secondaire* de la carte Verset. Le nom
-affiché vient du champ `version` / `Abbreviation` du fichier.
-> La version secondaire fonctionne mieux avec une traduction de **même langue**
-> (mêmes noms de livres, ex. deux Bibles françaises). Pour une autre langue, on
-> peut prévoir une correspondance par position — dites-le moi si besoin.
+affiché vient du champ `version` / `Abbreviation` du fichier, sinon du nom de
+fichier (`bible-kjv.json` → « KJV »).
+
+**Trois formats sont reconnus automatiquement** : `livres → chap → verset`,
+`Testaments → Books → Chapters → Verses`, et une **liste de 66 livres**
+`{ "name", "chapters": [[v1, v2, …], …] }` (format de la KJV).
+
+**Même langue ou langue différente** : la version secondaire est alignée par nom
+de livre si c'est la même langue, sinon **par position** du livre (les 66 livres
+dans l'ordre canonique). Vous pouvez donc afficher par ex. **LSG (français) en
+haut et KJV (anglais) en bas** — testé. *(Prérequis : des Bibles complètes à 66
+livres dans l'ordre standard.)*
 
 ## 🎨 Personnaliser les couleurs
 Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`

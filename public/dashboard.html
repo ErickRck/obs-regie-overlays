@@ -730,10 +730,11 @@ De ta gloire, ô Dieu"></textarea>
       jc: "jacques", jq: "jacques", ap: "apocalypse", apoc: "apocalypse",
     };
     // Convertit différents formats de Bible vers { version, livres:{Livre:{chap:{verset:texte}}} }.
+    // L'ordre d'insertion des livres est conservé (sert à l'alignement par position).
     function normaliserBible(d) {
       if (!d) return null;
-      if (d.livres) return d;                 // déjà au bon format
-      if (d.Testaments) {                      // format "Testaments → Books → Chapters → Verses"
+      if (!Array.isArray(d) && d.livres) return d;          // déjà au bon format
+      if (!Array.isArray(d) && d.Testaments) {               // format "Testaments → Books → Chapters → Verses"
         const livres = {};
         for (const t of d.Testaments) {
           for (const b of (t.Books || [])) {
@@ -749,6 +750,20 @@ De ta gloire, ô Dieu"></textarea>
         }
         return { version: d.Version || d.Abbreviation || "Bible", livres };
       }
+      if (Array.isArray(d)) {                                // format "liste de livres" {name, chapters:[[v,...],...]}
+        const livres = {};
+        for (const b of d) {
+          const nom = b.name || b.abbrev || "?";
+          const chaps = {};
+          (b.chapters || []).forEach((c, ci) => {
+            const vv = {};
+            (c || []).forEach((t, vi) => { vv[vi + 1] = t; });
+            chaps[ci + 1] = vv;
+          });
+          livres[nom] = chaps;
+        }
+        return { version: "Bible", livres };
+      }
       return null;
     }
     // Charge (et met en cache) une version de Bible par son id, avec son index de livres.
@@ -760,15 +775,18 @@ De ta gloire, ô Dieu"></textarea>
         const d = normaliserBible(brut);
         if (!d || !d.livres) return null;
         const index = {};
-        for (const k of Object.keys(d.livres)) index[normaliser(k)] = k;
-        biblesCache[id] = { version: d.version, livres: d.livres, index };
+        const ordre = Object.keys(d.livres);   // livres dans l'ordre canonique
+        ordre.forEach((k) => { index[normaliser(k)] = k; });
+        biblesCache[id] = { version: d.version, livres: d.livres, index, ordre };
         return biblesCache[id];
       } catch (_) { return null; }
     }
-    // Récupère le texte d'une réf (livre normalisé, chap, verset) dans une version donnée.
-    function texteDe(bib, bookNorm, chap, v) {
+    // Texte d'une réf dans la version secondaire : on tente par NOM (même langue),
+    // sinon par POSITION du livre (autre langue, p.ex. LSG fr ↔ KJV en).
+    function texteSecondaire(bib, bookNorm, posPrimaire, chap, v) {
       if (!bib) return "";
-      const cle = bib.index[bookNorm];
+      let cle = bib.index[bookNorm];
+      if (!cle && posPrimaire >= 0 && posPrimaire < bib.ordre.length) cle = bib.ordre[posPrimaire];
       if (!cle) return "";
       const ch = bib.livres[cle][chap];
       return ch && ch[v] != null ? ch[v] : "";
@@ -805,6 +823,7 @@ De ta gloire, ô Dieu"></textarea>
       if (!cle) { dire("Livre introuvable : « " + livreRaw + " »."); return; }
       const ch = bPrinc.livres[cle][chap];
       if (!ch) { dire(cle + " " + chap + " absent de la version principale."); return; }
+      const posP = bPrinc.ordre.indexOf(cle);   // position du livre (pour l'alignement cross-langue)
 
       // Versets à charger : plage demandée, sinon tout le chapitre.
       const dispo = Object.keys(ch).map(Number).sort((a, b) => a - b);
@@ -818,7 +837,7 @@ De ta gloire, ô Dieu"></textarea>
         liste.push({
           reference: cle + " " + chap + ":" + v,
           texte: ch[v],
-          texte2: bSec ? texteDe(bSec, norm, chap, v) : "",
+          texte2: bSec ? texteSecondaire(bSec, norm, posP, chap, v) : "",
         });
       }
       if (!liste.length) { dire("Aucun verset trouvé pour ce passage."); return; }
