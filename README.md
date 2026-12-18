@@ -1,8 +1,10 @@
-# 🎥 Overlays OBS — BRN (église & podcast)
+# 🎥 Overlays OBS (cultes, conférences & podcasts)
 
-Boîte à outils simple pour vos directs : compte à rebours, bandeau nom,
-versets bibliques, cadre picture-in-picture et changement de scène automatique.
-Aux couleurs du site de l'église (bordeaux + Poppins).
+Boîte à outils simple pour vos directs : compte à rebours, bandeau nom, versets
+bibliques (multi-versions), paroles de chants, bande d'info, affiches, horloge,
+logo, QR code, cadre picture-in-picture et changement de scène automatique.
+Interface **français / anglais**. Aucune donnée n'est pré-remplie : vous saisissez
+votre propre contenu.
 
 Fonctionne sur **macOS et Windows**. Il faut seulement Python (déjà présent sur
 macOS ; sur Windows, à installer une fois depuis python.org) et OBS.
@@ -43,9 +45,8 @@ Dans OBS, pour chaque overlay voulu :
 | QR code | `http://localhost:8910/qr.html` | 1920 × 1080 |
 | Cadre PiP | `http://localhost:8910/pip.html` | taille de la vignette |
 
-> Le **bandeau nom** (Pasteur Bruno Kalenda) et la **bande d'info** (horaires
-> des cultes, adresse, contacts) sont **déjà pré-remplis** avec les infos de
-> l'église. Vous pouvez tout modifier depuis le panneau.
+> Tous les textes (bandeau nom, bande d'info, versets…) se saisissent depuis le
+> panneau — rien n'est pré-rempli.
 
 > 💡 Laissez la case « fond transparent » cochée (par défaut). La vidéo
 > apparaît derrière l'overlay.
@@ -80,9 +81,9 @@ Tout se pilote depuis **http://localhost:8910** :
   sépare chaque diapo), *Charger ce chant*, puis avancez avec **Diapo préc. /
   suiv.** (ou les flèches ← →). *Enregistrer* garde le chant dans la bibliothèque
   pour le recharger plus tard.
-- **📰 Bande d'info** — bandeau déroulant en bas d'écran (déjà rempli avec les
-  horaires, l'adresse et les contacts). Séparez vos messages par «&nbsp;✦&nbsp;»
-  et réglez la vitesse en px/seconde.
+- **📰 Bande d'info** — bandeau déroulant en bas d'écran (annonces, horaires,
+  contacts…). Séparez vos messages par «&nbsp;✦&nbsp;» et réglez la vitesse en
+  px/seconde.
 - **🖼️ Affiche / Orateur du jour** — *Importez* une ou plusieurs images
   (affiches paysage, visuel de l'orateur). Elles s'ajoutent à la **bibliothèque**
   (vignettes) ; cliquez sur l'une pour l'afficher, puis *Afficher*. Choisissez
@@ -180,7 +181,7 @@ obs-plugins/
 │   ├── logo.html             ← overlay logo / filigrane
 │   ├── qr.html               ← overlay QR code
 │   ├── pip.html              ← overlay cadre PiP
-│   ├── style.css             ← styles (charte BRN)
+│   ├── style.css             ← styles des overlays
 │   └── common.js             ← logique partagée
 ├── uploads/                  ← images importées (créé automatiquement)
 └── obs-scripts/

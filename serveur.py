@@ -94,16 +94,20 @@ FICHIER_ETAT = os.path.join(DOSSIER, "etat.json")
 
 # État par défaut ---------------------------------------------------------
 ETAT_DEFAUT = {
+    "reglages": {
+        "organisation": "",   # nom affiché dans la barre latérale (laissé à l'utilisateur)
+        "langue": "fr",        # langue de l'interface : "fr" ou "en"
+    },
     "countdown": {
         "visible": True,
-        "titre": "Le culte commence dans",
-        "message_fin": "Bienvenue !",
+        "titre": "",              # ex. « Le culte commence dans » — à remplir
+        "message_fin": "",        # ex. « Bienvenue ! » — à remplir
         "cible_ms": None,          # horodatage (ms) de la fin du compte à rebours
     },
     "lowerthird": {
         "visible": False,
-        "nom": "Pasteur Bruno Kalenda",
-        "sous_titre": "Église Évangélique Espérance en Dieu",
+        "nom": "",
+        "sous_titre": "",
     },
     "verset": {
         "visible": False,
@@ -141,8 +145,8 @@ ETAT_DEFAUT = {
     },
     "qr": {
         "visible": False,
-        "contenu": "https://esperanceendieu.org",  # URL ou texte encodé dans le QR
-        "legende": "Scannez-moi",
+        "contenu": "",         # URL ou texte encodé dans le QR (à remplir)
+        "legende": "",
         "position": "bas-droite",
         "taille": 240,         # taille du QR en pixels
     },
@@ -155,15 +159,8 @@ ETAT_DEFAUT = {
         "bibliotheque": [],  # chants enregistrés : [{titre, slides:[...]}]
     },
     "ticker": {
-        "visible": True,
-        "texte": (
-            "Bienvenue à l'Église Évangélique Espérance en Dieu   ✦   "
-            "Cultes : Dimanche 08h30 · Mercredi & Vendredi 16h30 · Dévotion matinale 06h00 (lun–ven)   ✦   "
-            "N° 07, Av. Mwaya Fatuma, Golf Plateau (annexe) — Lubumbashi, RDC   ✦   "
-            "Contact : +243 99 70 39 783 · +243 85 44 04 339   ✦   "
-            "centre.esperanceendieu@gmail.com   ✦   "
-            "Une communauté de foi, d'espérance et d'amour"
-        ),
+        "visible": False,
+        "texte": "",          # bandeau déroulant (à remplir : annonces, horaires, contacts…)
         "titre": "INFOS",          # petite étiquette à gauche du bandeau
         "vitesse": 90,              # vitesse de défilement en pixels/seconde
     },
