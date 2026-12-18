@@ -1,0 +1,46 @@
+{
+  "version": "Louis Segond 1910 — extrait de démonstration",
+  "note": "Ceci n'est qu'un petit échantillon. Remplacez ce fichier par une Bible Louis Segond 1910 complète (même format) pour chercher n'importe quel verset. Voir le README.",
+  "livres": {
+    "Genèse": {
+      "1": { "1": "Au commencement, Dieu créa les cieux et la terre." }
+    },
+    "Psaumes": {
+      "23": {
+        "1": "L'Éternel est mon berger: je ne manquerai de rien.",
+        "2": "Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles.",
+        "3": "Il restaure mon âme, il me conduit dans les sentiers de la justice, à cause de son nom.",
+        "4": "Quand je marche dans la vallée de l'ombre de la mort, je ne crains aucun mal, car tu es avec moi: ta houlette et ton bâton me rassurent."
+      },
+      "118": { "24": "C'est ici la journée que l'Éternel a faite: qu'elle soit pour nous un sujet d'allégresse et de joie!" }
+    },
+    "Proverbes": {
+      "3": {
+        "5": "Confie-toi en l'Éternel de tout ton coeur, et ne t'appuie pas sur ta sagesse;",
+        "6": "Reconnais-le dans toutes tes voies, et il aplanira tes sentiers."
+      }
+    },
+    "Ésaïe": {
+      "41": { "10": "Ne crains rien, car je suis avec toi; ne promène pas des regards inquiets, car je suis ton Dieu; je te fortifie, je viens à ton secours, je te soutiens de ma droite triomphante." }
+    },
+    "Jérémie": {
+      "29": { "11": "Car je connais les projets que j'ai formés sur vous, dit l'Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l'espérance." }
+    },
+    "Matthieu": {
+      "11": { "28": "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos." }
+    },
+    "Jean": {
+      "3": { "16": "Car Dieu a tant aimé le monde qu'il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu'il ait la vie éternelle." },
+      "14": { "6": "Jésus lui dit: Je suis le chemin, la vérité, et la vie. Nul ne vient au Père que par moi." }
+    },
+    "Romains": {
+      "8": { "28": "Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein." }
+    },
+    "Philippiens": {
+      "4": {
+        "6": "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces.",
+        "13": "Je puis tout par celui qui me fortifie."
+      }
+    }
+  }
+}

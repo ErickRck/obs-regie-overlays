@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>QR code</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="qr-wrap" id="wrap">
+    <div class="qr-carte">
+      <img id="img" alt="QR code">
+      <div class="qr-legende" id="legende"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const img = document.getElementById("img");
+    const legende = document.getElementById("legende");
+    let dernier = null;   // mémorise contenu+taille pour ne recharger l'image qu'au besoin
+
+    suivreEtat((e) => {
+      const q = e.qr;
+      const cle = (q.contenu || "") + "|" + (q.taille || 240);
+      if (cle !== dernier) {
+        const t = q.taille || 240;
+        // Génération de l'image QR via un service en ligne (nécessite internet).
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?margin=0&size=" +
+                  t + "x" + t + "&data=" + encodeURIComponent(q.contenu || "");
+        img.style.width = t + "px";
+        img.style.height = t + "px";
+        dernier = cle;
+      }
+      legende.textContent = q.legende || "";
+      legende.style.display = q.legende ? "block" : "none";
+      wrap.className = "qr-wrap " + (q.visible && q.contenu ? "visible " : "") + "pos-" + (q.position || "bas-droite");
+    });
+  </script>
+</body>
+</html>

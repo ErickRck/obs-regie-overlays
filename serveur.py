@@ -36,6 +36,7 @@ DOSSIER_PUBLIC = os.path.join(DOSSIER, "public")
 DOSSIER_UPLOADS = os.path.join(DOSSIER, "uploads")
 DOSSIER_BACKUPS = os.path.join(DOSSIER, "backups")
 FICHIER_CONFIG = os.path.join(DOSSIER, "config.json")
+FICHIER_BIBLE = os.path.join(DOSSIER, "bible.json")
 
 # Réglages réseau / sécurité (définis au démarrage dans main()).
 MOT_DE_PASSE = ""      # code d'accès au panneau (actif seulement en mode réseau)
@@ -84,6 +85,13 @@ ETAT_DEFAUT = {
         "position": "haut-gauche",
         "taille": 12,          # hauteur en % de l'écran
         "opacite": 90,         # opacité en %
+    },
+    "qr": {
+        "visible": False,
+        "contenu": "https://esperanceendieu.org",  # URL ou texte encodé dans le QR
+        "legende": "Scannez-moi",
+        "position": "bas-droite",
+        "taille": 240,         # taille du QR en pixels
     },
     "chant": {
         "visible": False,
@@ -329,6 +337,20 @@ class Handler(BaseHTTPRequestHandler):
             # Indique au panneau s'il doit demander un mot de passe.
             self._envoyer_json({"auth_requise": AUTH_REQUISE})
             return
+        if self.path.startswith("/api/bible"):
+            # Sert le fichier Bible s'il existe, sinon signale son absence.
+            if os.path.isfile(FICHIER_BIBLE):
+                with open(FICHIER_BIBLE, "rb") as f:
+                    corps = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(corps)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(corps)
+            else:
+                self._envoyer_json({"disponible": False})
+            return
         chemin = self.path.split("?", 1)[0]
         if chemin.startswith("/uploads/"):
             self._servir_upload(chemin)
@@ -491,7 +513,7 @@ def main():
     print()
     print("  À ajouter dans OBS comme « Sources navigateur » :")
     for nom in ("countdown", "lower-third", "verset", "ticker", "affiche",
-                "chant", "horloge", "logo", "pip"):
+                "chant", "horloge", "logo", "qr", "pip"):
         print(f"    http://localhost:{PORT}/{nom}.html")
     print()
     print("  (Laissez cette fenêtre ouverte pendant vos directs. Arrêt : Ctrl+C)")

@@ -224,6 +224,7 @@
       <a href="#c-affiche"><span class="ico" data-ic="image"></span> Affiche / Orateur</a>
       <a href="#c-horloge"><span class="ico" data-ic="clock"></span> Horloge / Minuteur</a>
       <a href="#c-logo"><span class="ico" data-ic="stamp"></span> Logo / Filigrane</a>
+      <a href="#c-qr"><span class="ico" data-ic="qr-code"></span> QR code</a>
       <a href="#c-pip"><span class="ico" data-ic="picture-in-picture"></span> Cadre PiP</a>
     </nav>
     <div class="sidebar-pied">
@@ -266,6 +267,7 @@
               <iframe src="lower-third.html" scrolling="no"></iframe>
               <iframe src="logo.html" scrolling="no"></iframe>
               <iframe src="horloge.html" scrolling="no"></iframe>
+              <iframe src="qr.html" scrolling="no"></iframe>
               <iframe src="ticker.html" scrolling="no"></iframe>
             </div>
           </div>
@@ -309,6 +311,12 @@
         <div class="carte" id="c-verset">
           <h2><span class="ic" data-ic="book-open"></span> Verset biblique <span class="etat-pastille off" id="p-vs">masqué</span></h2>
           <p class="desc">Affichez un verset, ou chargez tout un passage et avancez verset par verset.</p>
+          <label>Recherche par référence <span id="vs-bible-etat" style="color:var(--muted);font-weight:400"></span></label>
+          <div class="ligne">
+            <input type="text" id="vs-recherche" placeholder="ex. Jean 3:16 ou Psaume 23:1-4" onkeydown="if(event.key==='Enter')chercherReference()">
+            <button class="btn-sec" style="flex:0 0 auto;width:auto;margin-top:0" onclick="chercherReference()"><span class="ic" data-ic="search"></span></button>
+          </div>
+          <div id="vs-recherche-msg" class="aide" style="display:none;margin-top:6px"></div>
           <label>Texte du verset</label>
           <textarea id="vs-texte" placeholder="Car Dieu a tant aimé le monde…"></textarea>
           <label>Référence</label>
@@ -485,6 +493,36 @@ De ta gloire, ô Dieu"></textarea>
           </div>
         </div>
 
+        <!-- QR CODE -->
+        <div class="carte" id="c-qr">
+          <h2><span class="ic" data-ic="qr-code"></span> QR code <span class="etat-pastille off" id="p-qr">masqué</span></h2>
+          <p class="desc">Affiche un QR vers votre site, votre chaîne YouTube ou la page de dons. (Nécessite internet pour générer l'image.)</p>
+          <label>Contenu (adresse web ou texte)</label>
+          <input type="text" id="qr-contenu" placeholder="https://esperanceendieu.org">
+          <label>Légende</label>
+          <input type="text" id="qr-legende" placeholder="Scannez-moi">
+          <div class="ligne">
+            <div>
+              <label>Position</label>
+              <select id="qr-pos" onchange="majQr()">
+                <option value="bas-droite">Bas droite</option>
+                <option value="bas-gauche">Bas gauche</option>
+                <option value="haut-droite">Haut droite</option>
+                <option value="haut-gauche">Haut gauche</option>
+              </select>
+            </div>
+            <div>
+              <label>Taille (px)</label>
+              <input type="number" id="qr-taille" value="240" min="120" max="500" onchange="majQr()">
+            </div>
+          </div>
+          <button class="btn" onclick="majQr()"><span class="ic" data-ic="save"></span> Mettre à jour</button>
+          <div class="ligne">
+            <button class="btn-on" onclick="maj('qr', {visible:true})">Afficher</button>
+            <button class="btn-off" onclick="maj('qr', {visible:false})">Masquer</button>
+          </div>
+        </div>
+
         <!-- PIP -->
         <div class="carte" id="c-pip">
           <h2><span class="ic" data-ic="picture-in-picture"></span> Cadre picture-in-picture</h2>
@@ -533,6 +571,8 @@ De ta gloire, ô Dieu"></textarea>
       "rotate-ccw": '<path d="M3 2v6h6"/><path d="M3 8a9 9 0 1 0 2.83-6.36L3 8"/>',
       "stamp": '<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5a2.5 2.5 0 0 0-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 2 1 2 1 3.5V13"/>',
       "images": '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
+      "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+      "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     };
     function poserIcones(racine = document) {
       racine.querySelectorAll("[data-ic]").forEach((el) => {
@@ -658,6 +698,73 @@ De ta gloire, ô Dieu"></textarea>
     }
     function echapper(s) { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
 
+    // --- Bible : recherche d'un verset par référence (ex. "Jean 3:16") ---
+    let bible = null, bibleIndex = null;
+    function normaliser(s) {
+      return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.\s]/g, "");
+    }
+    // Abréviations courantes -> nom normalisé du livre (les noms complets marchent d'office).
+    const BIBLE_ALIAS = {
+      gn: "genese", gen: "genese", ex: "exode", lv: "levitique", nb: "nombres", nomb: "nombres",
+      dt: "deuteronome", deut: "deuteronome", jos: "josue", jg: "juges", rt: "ruth",
+      ps: "psaumes", psaume: "psaumes", pr: "proverbes", prov: "proverbes", ec: "ecclesiaste",
+      ct: "cantiquedescantiques", es: "esaie", esa: "esaie", isaie: "esaie", is: "esaie",
+      jr: "jeremie", jer: "jeremie", lam: "lamentations", ez: "ezechiel", dn: "daniel", dan: "daniel",
+      os: "osee", jl: "joel", am: "amos", ab: "abdias", jon: "jonas", mi: "michee", na: "nahum",
+      ha: "habacuc", so: "sophonie", ag: "aggee", za: "zacharie", ml: "malachie",
+      mt: "matthieu", matt: "matthieu", mc: "marc", lc: "luc", jn: "jean",
+      ac: "actes", rm: "romains", rom: "romains", ga: "galates", gal: "galates",
+      ep: "ephesiens", eph: "ephesiens", ph: "philippiens", phil: "philippiens", phil2: "philippiens",
+      col: "colossiens", tt: "tite", phm: "philemon", he: "hebreux", heb: "hebreux",
+      jc: "jacques", jq: "jacques", ap: "apocalypse", apoc: "apocalypse",
+    };
+    async function chargerBible() {
+      const et = document.getElementById("vs-bible-etat");
+      try {
+        const d = await (await fetch("/api/bible", { cache: "no-store" })).json();
+        if (d && d.livres) {
+          bible = d; bibleIndex = {};
+          for (const k of Object.keys(d.livres)) bibleIndex[normaliser(k)] = k;
+          et.textContent = "— " + (d.version || "Bible chargée");
+        } else {
+          et.textContent = "— aucune Bible (saisie manuelle)";
+        }
+      } catch (_) { et.textContent = "— aucune Bible"; }
+    }
+    function chercherReference() {
+      const q = document.getElementById("vs-recherche").value.trim();
+      const msg = document.getElementById("vs-recherche-msg");
+      const dire = (t) => { msg.style.display = "block"; msg.textContent = t; };
+      if (!bible) { dire("Aucune Bible chargée. Déposez un fichier bible.json (voir README) ou saisissez le texte à la main."); return; }
+      const m = q.match(/^(.+?)\s+(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);
+      if (!m) { dire("Format non reconnu. Exemple : Jean 3:16 ou Psaume 23:1-4"); return; }
+      const livreRaw = m[1], chap = m[2];
+      const norm = BIBLE_ALIAS[normaliser(livreRaw)] || normaliser(livreRaw);
+      const cle = bibleIndex[norm];
+      if (!cle) { dire("Livre introuvable : « " + livreRaw + " »."); return; }
+      const ch = bible.livres[cle][chap];
+      if (!ch) { dire(cle + " " + chap + " absent du fichier Bible chargé."); return; }
+      const debut = m[3] ? parseInt(m[3], 10) : 1;
+      const fin = m[4] ? parseInt(m[4], 10) : debut;
+      const parts = [];
+      for (let v = debut; v <= fin; v++) if (ch[v] != null) parts.push(ch[v]);
+      if (!parts.length) { dire("Verset introuvable dans le fichier Bible chargé."); return; }
+      const ref = cle + " " + chap + ":" + debut + (fin > debut ? "-" + fin : "");
+      document.getElementById("vs-texte").value = parts.join(" ");
+      document.getElementById("vs-ref").value = ref;
+      dire("Trouvé : " + ref + " — cliquez « Afficher ce verset ».");
+    }
+
+    // --- QR code ---
+    function majQr() {
+      maj("qr", {
+        contenu: document.getElementById("qr-contenu").value,
+        legende: document.getElementById("qr-legende").value,
+        position: document.getElementById("qr-pos").value,
+        taille: parseInt(document.getElementById("qr-taille").value || "240", 10),
+      });
+    }
+
     // --- Paroles de chants ---
     let chantSlides = [];
     let chantBiblio = [];
@@ -723,7 +830,7 @@ De ta gloire, ô Dieu"></textarea>
       ecrire("/api/update", {
         countdown: { visible: false }, lowerthird: { visible: false }, verset: { visible: false },
         ticker: { visible: false }, affiche: { visible: false }, chant: { visible: false },
-        horloge: { visible: false }, logo: { visible: false },
+        horloge: { visible: false }, logo: { visible: false }, qr: { visible: false },
       }).then(rafraichir).catch(() => {});
     }
 
@@ -877,6 +984,7 @@ De ta gloire, ô Dieu"></textarea>
         setPastille("p-ch", e.chant.visible);
         setPastille("p-hr", e.horloge.visible);
         setPastille("p-lo", e.logo.visible);
+        setPastille("p-qr", e.qr.visible);
         etatHorloge = e.horloge;
         rendreVersetListe(e);
         rendreGalerie(e);
@@ -913,7 +1021,12 @@ De ta gloire, ô Dieu"></textarea>
         document.getElementById("lo-taille").value = e.logo.taille || 12;
         document.getElementById("lo-opacite").value = e.logo.opacite != null ? e.logo.opacite : 90;
         document.getElementById("lo-op-val").textContent = e.logo.opacite != null ? e.logo.opacite : 90;
+        document.getElementById("qr-contenu").value = e.qr.contenu || "";
+        document.getElementById("qr-legende").value = e.qr.legende || "";
+        document.getElementById("qr-pos").value = e.qr.position || "bas-droite";
+        document.getElementById("qr-taille").value = e.qr.taille || 240;
       } catch (_) {}
+      chargerBible();
       rafraichir();
       ajusterApercu();
       setTimeout(ajusterApercu, 200);

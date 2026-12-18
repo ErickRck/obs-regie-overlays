@@ -40,6 +40,7 @@ Dans OBS, pour chaque overlay voulu :
 | Affiche / Orateur du jour | `http://localhost:8910/affiche.html` | 1920 × 1080 |
 | Horloge / Minuteur | `http://localhost:8910/horloge.html` | 1920 × 1080 |
 | Logo / Filigrane | `http://localhost:8910/logo.html` | 1920 × 1080 |
+| QR code | `http://localhost:8910/qr.html` | 1920 × 1080 |
 | Cadre PiP | `http://localhost:8910/pip.html` | taille de la vignette |
 
 > Le **bandeau nom** (Pasteur Bruno Kalenda) et la **bande d'info** (horaires
@@ -59,11 +60,15 @@ Tout se pilote depuis **http://localhost:8910** :
   À la fin, le message « Bienvenue ! » s'affiche. Boutons *Afficher / Masquer*.
 - **🏷️ Bandeau nom** — tapez le nom + sous-titre, *Mettre à jour*, puis
   *Afficher* quand l'orateur parle, *Masquer* ensuite.
-- **📖 Verset** — tapez un verset et *Afficher ce verset*. Pour une longue
-  lecture, collez tout le passage dans *Importer un passage* (une ligne =
-  `Référence | Texte`), puis passez d'un verset à l'autre avec
-  **◀ Précédent / Suivant ▶** ou en cliquant dans la liste. *Ajouter à la liste*
-  garde vos versets favoris.
+- **📖 Verset** — tapez un verset et *Afficher ce verset*. Ou **cherchez par
+  référence** (ex. `Jean 3:16`, `Psaume 23:1-4`) : le texte se remplit tout seul
+  (voir « Charger une Bible complète »). Pour une longue lecture, collez tout le
+  passage dans *Importer un passage* (une ligne = `Référence | Texte`), puis
+  passez d'un verset à l'autre avec **◀ Précédent / Suivant ▶** ou en cliquant
+  dans la liste. *Ajouter à la liste* garde vos versets favoris.
+- **🔳 QR code** — affiche un QR vers votre site, votre chaîne YouTube ou la page
+  de dons, avec une légende. *(La génération de l'image nécessite une connexion
+  internet.)*
 - **🎵 Paroles de chants** — tapez le titre et les paroles (une **ligne vide**
   sépare chaque diapo), *Charger ce chant*, puis avancez avec **Diapo préc. /
   suiv.** (ou les flèches ← →). *Enregistrer* garde le chant dans la bibliothèque
@@ -152,6 +157,7 @@ obs-plugins/
 ├── start.command / .bat     ← démarrer (mode local) — macOS / Windows
 ├── demarrer-reseau.command / .bat ← démarrer en mode réseau — macOS / Windows
 ├── serveur.py               ← mini-serveur (overlays + panneau)
+├── bible.json               ← versets (extrait LSG ; remplaçable par une Bible complète)
 ├── etat.json                ← données sauvegardées (créé automatiquement)
 ├── config.json              ← mot de passe réseau (créé automatiquement)
 ├── backups/                 ← sauvegardes horodatées (créé automatiquement)
@@ -165,6 +171,7 @@ obs-plugins/
 │   ├── affiche.html          ← overlay affiche / orateur du jour
 │   ├── horloge.html          ← overlay horloge / minuteur
 │   ├── logo.html             ← overlay logo / filigrane
+│   ├── qr.html               ← overlay QR code
 │   ├── pip.html              ← overlay cadre PiP
 │   ├── style.css             ← styles (charte BRN)
 │   └── common.js             ← logique partagée
@@ -186,6 +193,30 @@ En plus, pour votre tranquillité :
   `backups/` (les 30 dernières). Si `etat.json` était endommagé, la dernière
   sauvegarde valide est **restaurée automatiquement** au démarrage.
 - **Sauvegarde manuelle** : il suffit de copier le dossier `obs-plugins` entier.
+
+## 📖 Charger une Bible complète (recherche par référence)
+
+Le projet contient un fichier **`bible.json`** avec seulement **quelques versets
+de démonstration** (Louis Segond 1910). Pour chercher n'importe quel verset,
+remplacez-le par une Bible complète au **même format** :
+
+```json
+{
+  "version": "Louis Segond 1910",
+  "livres": {
+    "Jean":    { "3": { "16": "Car Dieu a tant aimé le monde…" } },
+    "Psaumes": { "23": { "1": "L'Éternel est mon berger…", "2": "…" } }
+  }
+}
+```
+
+- Structure : `livres` → **nom du livre** → **numéro de chapitre** → **numéro de
+  verset** → texte.
+- La **Louis Segond 1910** est dans le domaine public ; on en trouve des versions
+  JSON librement en ligne (il suffit parfois de renommer les clés pour coller au
+  format ci-dessus — je peux vous aider à convertir un fichier existant).
+- Les abréviations (`Jn`, `Ps`, `Mt`…) et les accents sont gérés automatiquement.
+- Sans Bible complète, la **saisie manuelle** du texte reste toujours possible.
 
 ## 🎨 Personnaliser les couleurs
 Ouvrez `public/style.css`, section `:root` en haut : modifiez `--accent`

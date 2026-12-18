@@ -256,6 +256,32 @@ html, body {
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.5));
 }
 
+/* ------- QR code ------- */
+.qr-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 50px 60px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.qr-wrap.visible { opacity: 1; }
+.qr-carte {
+  background: #ffffff;          /* fond clair : indispensable pour que le QR soit scannable */
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.qr-carte img { display: block; }
+.qr-legende {
+  margin-top: 10px;
+  color: #1a1206;
+  font-size: 22px;
+  font-weight: 700;
+}
+
 /* ------- Picture in picture (cadre décoratif) ------- */
 .pip-wrap { position: absolute; inset: 0; }
 .pip-cadre {
