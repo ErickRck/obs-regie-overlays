@@ -210,6 +210,52 @@ html, body {
   object-fit: contain;      /* par défaut : affiche entière visible */
 }
 
+/* ------- Positions dans les coins (horloge & logo) ------- */
+.pos-haut-gauche  { align-items: flex-start; justify-content: flex-start; }
+.pos-haut-droite  { align-items: flex-start; justify-content: flex-end; }
+.pos-bas-gauche   { align-items: flex-end;   justify-content: flex-start; }
+.pos-bas-droite   { align-items: flex-end;   justify-content: flex-end; }
+
+/* ------- Horloge / minuteur ------- */
+.horloge-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 50px 60px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.horloge-wrap.visible { opacity: 1; }
+.horloge-bloc {
+  background: var(--fond-sombre);
+  color: var(--texte-clair);
+  font-size: 56px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 28px;
+  border-radius: 12px;
+  border-bottom: 4px solid var(--accent-clair);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* ------- Logo / filigrane ------- */
+.logo-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 40px 50px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.logo-wrap.visible { opacity: 1; }
+.logo-wrap img {
+  height: 12vh;
+  width: auto;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.5));
+}
+
 /* ------- Picture in picture (cadre décoratif) ------- */
 .pip-wrap { position: absolute; inset: 0; }
 .pip-cadre {

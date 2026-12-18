@@ -38,6 +38,8 @@ Dans OBS, pour chaque overlay voulu :
 | Paroles de chants | `http://localhost:8910/chant.html` | 1920 × 1080 |
 | Bande d'info déroulante | `http://localhost:8910/ticker.html` | 1920 × 1080 |
 | Affiche / Orateur du jour | `http://localhost:8910/affiche.html` | 1920 × 1080 |
+| Horloge / Minuteur | `http://localhost:8910/horloge.html` | 1920 × 1080 |
+| Logo / Filigrane | `http://localhost:8910/logo.html` | 1920 × 1080 |
 | Cadre PiP | `http://localhost:8910/pip.html` | taille de la vignette |
 
 > Le **bandeau nom** (Pasteur Bruno Kalenda) et la **bande d'info** (horaires
@@ -72,8 +74,15 @@ Tout se pilote depuis **http://localhost:8910** :
 - **🖼️ Affiche / Orateur du jour** — *Importez* une ou plusieurs images
   (affiches paysage, visuel de l'orateur). Elles s'ajoutent à la **bibliothèque**
   (vignettes) ; cliquez sur l'une pour l'afficher, puis *Afficher*. Choisissez
-  *Affiche entière* (sans rognage) ou *Plein cadre*. Les images importées sont
-  conservées dans le dossier `uploads/`.
+  *Affiche entière* (sans rognage) ou *Plein cadre*. Cochez **Diaporama
+  automatique** pour les faire défiler toutes seules (intervalle réglable).
+  Les images importées sont conservées dans le dossier `uploads/`.
+- **⏱️ Horloge / Minuteur** — affiche l'heure dans un coin, ou un **minuteur de
+  segment** (chronomètre) avec *Démarrer / Pause / Zéro* — pratique pour minuter
+  un podcast. Position et secondes réglables.
+- **🏷️ Logo / Filigrane** — un logo permanent dans un coin. Importez l'image via
+  « Affiche / Orateur », puis choisissez-la ici ; réglez la position, la taille
+  et l'opacité.
 - **🖼️ Cadre PiP** — réglez couleur, épaisseur, coins arrondis, étiquette.
   Dans OBS, placez votre caméra/invité **derrière** cette source, à la bonne taille.
 
@@ -154,6 +163,8 @@ obs-plugins/
 │   ├── chant.html            ← overlay paroles de chants
 │   ├── ticker.html           ← overlay bande d'info déroulante
 │   ├── affiche.html          ← overlay affiche / orateur du jour
+│   ├── horloge.html          ← overlay horloge / minuteur
+│   ├── logo.html             ← overlay logo / filigrane
 │   ├── pip.html              ← overlay cadre PiP
 │   ├── style.css             ← styles (charte BRN)
 │   └── common.js             ← logique partagée

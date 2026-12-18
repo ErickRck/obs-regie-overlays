@@ -15,17 +15,38 @@
     const wrap = document.getElementById("wrap");
     const img = document.getElementById("img");
     let urlActuelle = null;
+    let etat = null;
+    let diapoIndex = 0;
+    let prochainSaut = 0;   // horodatage du prochain changement d'image (diaporama)
 
-    suivreEtat((e) => {
-      const a = e.affiche;
-      if (a.url !== urlActuelle) {
-        img.src = a.url || "";
-        urlActuelle = a.url;
+    function definirImage(url) {
+      if (url !== urlActuelle) { img.src = url || ""; urlActuelle = url; }
+    }
+
+    suivreEtat((e) => { etat = e.affiche; });
+
+    function rendu() {
+      if (etat) {
+        img.style.objectFit = etat.ajustement === "cover" ? "cover" : "contain";
+        const biblio = etat.bibliotheque || [];
+        if (etat.diaporama && biblio.length) {
+          // Mode diaporama : on fait défiler les images de la bibliothèque.
+          const maintenant = Date.now();
+          if (maintenant >= prochainSaut) {
+            definirImage(biblio[diapoIndex % biblio.length].url);
+            diapoIndex = (diapoIndex + 1) % biblio.length;
+            prochainSaut = maintenant + (etat.intervalle || 8) * 1000;
+          }
+          basculer(wrap, etat.visible);
+        } else {
+          // Mode normal : l'image choisie dans le panneau.
+          definirImage(etat.url || "");
+          basculer(wrap, etat.visible && etat.url);
+        }
       }
-      // "contain" = affiche entière visible ; "cover" = remplit tout le cadre.
-      img.style.objectFit = a.ajustement === "cover" ? "cover" : "contain";
-      basculer(wrap, a.visible && a.url);
-    });
+      requestAnimationFrame(rendu);
+    }
+    requestAnimationFrame(rendu);
   </script>
 </body>
 </html>

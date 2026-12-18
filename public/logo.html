@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Logo / Filigrane</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="logo-wrap" id="wrap">
+    <img id="img" alt="">
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const wrap = document.getElementById("wrap");
+    const img = document.getElementById("img");
+    let url = null;
+
+    suivreEtat((e) => {
+      const l = e.logo;
+      if (l.url !== url) { img.src = l.url || ""; url = l.url; }
+      wrap.className = "logo-wrap " + (l.visible && l.url ? "visible " : "") + "pos-" + (l.position || "haut-gauche");
+      img.style.height = (l.taille || 12) + "vh";
+      img.style.opacity = (l.opacite != null ? l.opacite : 90) / 100;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Horloge / Minuteur</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="horloge-wrap" id="wrap">
+    <div class="horloge-bloc" id="bloc"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let etat = null;
+    const wrap = document.getElementById("wrap");
+    const bloc = document.getElementById("bloc");
+
+    suivreEtat((e) => { etat = e.horloge; });
+
+    function deuxChiffres(n) { return String(n).padStart(2, "0"); }
+
+    function rendu() {
+      if (etat) {
+        basculer(wrap, etat.visible);
+        // Position : on applique une classe de coin.
+        wrap.className = "horloge-wrap " + (etat.visible ? "visible " : "") + "pos-" + (etat.position || "haut-droite");
+        if (etat.mode === "chrono") {
+          // Temps écoulé = base + (en marche ? maintenant - départ : 0)
+          let ms = etat.chrono_base_ms || 0;
+          if (etat.chrono_depart_ms) ms += Date.now() - etat.chrono_depart_ms;
+          const totalSec = Math.floor(ms / 1000);
+          const h = Math.floor(totalSec / 3600);
+          const m = Math.floor((totalSec % 3600) / 60);
+          const s = totalSec % 60;
+          bloc.textContent = (h > 0 ? h + ":" : "") + deuxChiffres(m) + ":" + deuxChiffres(s);
+        } else {
+          const d = new Date();
+          let t = deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes());
+          if (etat.secondes) t += ":" + deuxChiffres(d.getSeconds());
+          bloc.textContent = t;
+        }
+      }
+      requestAnimationFrame(rendu);
+    }
+    requestAnimationFrame(rendu);
+  </script>
+</body>
+</html>

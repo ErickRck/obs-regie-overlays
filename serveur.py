@@ -67,6 +67,23 @@ ETAT_DEFAUT = {
         "url": "",           # image actuellement affichée (dans /uploads/)
         "ajustement": "contain",  # "contain" (affiche entière) ou "cover" (plein cadre)
         "bibliotheque": [],  # images importées : [{id, nom, url}, ...]
+        "diaporama": False,  # défilement automatique des images de la bibliothèque
+        "intervalle": 8,     # secondes entre deux images (mode diaporama)
+    },
+    "horloge": {
+        "visible": False,
+        "mode": "heure",       # "heure" (horloge) ou "chrono" (minuteur de segment)
+        "secondes": True,       # afficher les secondes (mode heure)
+        "position": "haut-droite",  # coin de l'écran
+        "chrono_base_ms": 0,    # temps déjà écoulé accumulé (en pause)
+        "chrono_depart_ms": None,  # timestamp de démarrage (null = en pause)
+    },
+    "logo": {
+        "visible": False,
+        "url": "",             # image du logo (choisie dans la bibliothèque)
+        "position": "haut-gauche",
+        "taille": 12,          # hauteur en % de l'écran
+        "opacite": 90,         # opacité en %
     },
     "chant": {
         "visible": False,
@@ -473,7 +490,8 @@ def main():
         print("  (Mode local. Pour ouvrir au réseau : python3 serveur.py --reseau)")
     print()
     print("  À ajouter dans OBS comme « Sources navigateur » :")
-    for nom in ("countdown", "lower-third", "verset", "ticker", "affiche", "chant", "pip"):
+    for nom in ("countdown", "lower-third", "verset", "ticker", "affiche",
+                "chant", "horloge", "logo", "pip"):
         print(f"    http://localhost:{PORT}/{nom}.html")
     print()
     print("  (Laissez cette fenêtre ouverte pendant vos directs. Arrêt : Ctrl+C)")
