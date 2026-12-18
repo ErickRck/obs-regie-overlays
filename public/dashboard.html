@@ -208,10 +208,18 @@
       .marque { padding: 2px 4px; }
       .menu-toggle { display: flex; }           /* burger visible */
       .nav-titre { display: none; }
-      nav { display: none; max-height: 70vh; overflow-y: auto; margin-top: 10px; }
+      /* Menu déroulé = surimpression (n'agrandit pas la barre, ne pousse pas l'en-tête). */
+      nav {
+        display: none; position: absolute; left: 0; right: 0; top: 100%;
+        background: var(--sidebar); border-top: 1px solid var(--bord);
+        padding: 8px 14px 12px; box-shadow: 0 12px 22px rgba(0, 0, 0, 0.5);
+        max-height: 70vh; overflow-y: auto;
+      }
       aside.ouvert nav { display: block; }       /* déroulé au clic sur le burger */
       .sidebar-pied { display: none; }           /* l'état « connecté » reste dans l'en-tête */
-      header { position: static; flex-wrap: wrap; }   /* pas de sticky qui chevauche le menu */
+      /* En-tête aussi collant, empilé juste sous la barre du menu (top réglé en JS). */
+      header { position: sticky; z-index: 20; flex-wrap: wrap; }
+      .carte { scroll-margin-top: 150px; }       /* cible visible sous les 2 barres collantes */
       .grille { column-width: auto; column-count: 1; }
       .btn-panic { margin-left: 0; }
       /* Cibles tactiles plus grandes pour les doigts */
@@ -630,6 +638,12 @@ De ta gloire, ô Dieu"></textarea>
 
     // --- Menu mobile : dérouler/replier la liste des overlays ---
     function basculerMenu() { document.querySelector("aside").classList.toggle("ouvert"); }
+    // Sur mobile, place l'en-tête collant juste sous la barre du menu (hauteur dynamique).
+    function ajusterSticky() {
+      const aside = document.querySelector("aside"), header = document.querySelector("header");
+      header.style.top = (window.innerWidth <= 820) ? aside.offsetHeight + "px" : "";
+    }
+    window.addEventListener("resize", ajusterSticky);
     // Cliquer un lien referme le menu (et le défilement + surbrillance se font via :target).
     document.getElementById("nav-overlays").addEventListener("click", (ev) => {
       if (ev.target.closest("a")) document.querySelector("aside").classList.remove("ouvert");
@@ -1181,7 +1195,8 @@ De ta gloire, ô Dieu"></textarea>
       chargerVersions(v1Memo, v2Memo);
       rafraichir();
       ajusterApercu();
-      setTimeout(ajusterApercu, 200);
+      ajusterSticky();
+      setTimeout(() => { ajusterApercu(); ajusterSticky(); }, 200);
     }
     async function demarrer() {
       poserIcones();   // affiche toutes les icônes statiques
