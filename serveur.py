@@ -38,7 +38,6 @@ DOSSIER_UPLOADS = os.path.join(DOSSIER, "uploads")
 DOSSIER_BACKUPS = os.path.join(DOSSIER, "backups")
 FICHIER_CONFIG = os.path.join(DOSSIER, "config.json")
 # Bibles : tout fichier « bible*.json » du dossier est une version disponible.
-# (bible-lsg.json = LSG complète déposée ; bible.json = extrait de démo.)
 _cache_versions = {}   # nom_fichier -> {"id", "version", "mtime"}
 
 
@@ -81,10 +80,9 @@ def chemin_bible(version_id):
     ids = {v["id"] for v in lister_bibles()}
     if version_id and version_id in ids:
         return os.path.join(DOSSIER, version_id)
-    # Par défaut : la plus complète si présente, sinon la première.
-    for prefere in ("bible-lsg.json", "bible.json"):
-        if prefere in ids:
-            return os.path.join(DOSSIER, prefere)
+    # Par défaut : la LSG si présente, sinon la première version disponible.
+    if "bible-lsg.json" in ids:
+        return os.path.join(DOSSIER, "bible-lsg.json")
     return os.path.join(DOSSIER, next(iter(ids))) if ids else None
 
 # Réglages réseau / sécurité (définis au démarrage dans main()).

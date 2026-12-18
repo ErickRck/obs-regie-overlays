@@ -165,7 +165,8 @@ obs-plugins/
 ├── start.command / .bat     ← démarrer (mode local) — macOS / Windows
 ├── demarrer-reseau.command / .bat ← démarrer en mode réseau — macOS / Windows
 ├── serveur.py               ← mini-serveur (overlays + panneau)
-├── bible.json               ← versets (extrait LSG ; remplaçable par une Bible complète)
+├── bible-lsg.json           ← Bible Louis Segond 1910 (français)
+├── bible-kjv.json           ← Bible King James (anglais)
 ├── etat.json                ← données sauvegardées (créé automatiquement)
 ├── config.json              ← mot de passe réseau (créé automatiquement)
 ├── backups/                 ← sauvegardes horodatées (créé automatiquement)
@@ -204,32 +205,25 @@ En plus, pour votre tranquillité :
 
 ## 📖 Charger une Bible complète (recherche par référence)
 
-Le projet contient un fichier **`bible.json`** avec seulement **quelques versets
-de démonstration** (Louis Segond 1910). Pour chercher n'importe quel verset,
-remplacez-le par une Bible complète au **même format** :
+Le projet contient deux Bibles complètes : **`bible-lsg.json`** (Louis Segond
+1910, français) et **`bible-kjv.json`** (King James, anglais). Vous pouvez en
+ajouter d'autres en déposant des fichiers `bible-….json`.
 
-```json
-{
-  "version": "Louis Segond 1910",
-  "livres": {
-    "Jean":    { "3": { "16": "Car Dieu a tant aimé le monde…" } },
-    "Psaumes": { "23": { "1": "L'Éternel est mon berger…", "2": "…" } }
-  }
-}
+**Trois formats sont reconnus automatiquement** :
+
+```
+1) livres → chapitre → verset        2) Testaments → Books → Chapters → Verses
+   { "version": "…",                     (clé "Text" pour le nom de livre et le
+     "livres": {                          texte) — format de bible-lsg.json
+       "Jean": { "3": { "16": "…" } } }
+3) liste de 66 livres : [ { "name": "Genesis", "chapters": [ ["v1","v2",…], … ] } ]
+   — format de bible-kjv.json
 ```
 
-- Structure : `livres` → **nom du livre** → **numéro de chapitre** → **numéro de
-  verset** → texte.
-- La **Louis Segond 1910** est dans le domaine public ; on en trouve des versions
-  JSON librement en ligne.
-- **Deux formats sont reconnus automatiquement** : celui ci-dessus
-  (`livres → chapitre → verset`), **et** le format `Testaments → Books → Chapters
-  → Verses` (clé `Text`) — c'est celui du fichier **`bible-lsg.json`** déjà
-  présent (LSG complète, 66 livres).
-- Le serveur utilise en priorité `bible-lsg.json` (Bible complète) s'il est là,
-  sinon l'extrait `bible.json`. Le gros fichier `bible-lsg.json` n'est pas
-  versionné dans git (c'est une donnée locale) ; `bible.json` reste comme secours.
-- Les abréviations (`Jn`, `Ps`, `Mt`…) et les accents sont gérés automatiquement.
+- Toute Bible est servie via `/api/bible` ; le serveur prend la **LSG** par
+  défaut si présente. Les abréviations (`Jn`, `Ps`, `Mt`…) et les accents sont
+  gérés automatiquement.
+- La **Louis Segond 1910** et la **KJV** sont dans le domaine public.
 - Sans Bible, la **saisie manuelle** du texte reste toujours possible.
 
 ### Plusieurs versions (affichage à deux traductions)
